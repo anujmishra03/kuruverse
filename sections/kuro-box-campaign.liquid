@@ -1,0 +1,178 @@
+{{ 'kuroverse-sections.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<section class="kv-box-campaign section-{{ section.id }}-padding color-{{ section.settings.color_scheme }}" style="position: relative; overflow: hidden;">
+  <div class="kv-anime-gif-bg" aria-hidden="true" style="opacity: 0.24;">
+    <img
+      src="{{ 'kv-anime-motion-bg.gif' | asset_url }}"
+      alt=""
+      width="240"
+      height="135"
+      loading="lazy"
+    >
+  </div>
+  <div class="page-width" style="position: relative; z-index: 2;">
+    <div class="kv-box-campaign__grid">
+      <div class="kv-box-campaign__panel">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="kv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        <h2 class="kv-editorial-title kv-3d-text kv-3d-reveal">{{ section.settings.heading | newline_to_br }}</h2>
+
+        {%- if section.settings.description != blank -%}
+          <p class="kv-editorial-copy">{{ section.settings.description | escape }}</p>
+        {%- endif -%}
+
+        <div class="kv-box-steps">
+          <div class="kv-box-step">
+            <span class="kv-box-step__num">STEP 01</span>
+            <h3 class="kv-box-step__title">FIRST PICK</h3>
+            <p class="kv-box-step__desc">Select your anchor hoodie, jacket, or tee.</p>
+          </div>
+          <div class="kv-box-step">
+            <span class="kv-box-step__num">STEP 02</span>
+            <h3 class="kv-box-step__title">SECOND PICK</h3>
+            <p class="kv-box-step__desc">Layer a graphic staple or footwear piece.</p>
+          </div>
+          <div class="kv-box-step">
+            <span class="kv-box-step__num">STEP 03</span>
+            <h3 class="kv-box-step__title">FINAL PICK</h3>
+            <p class="kv-box-step__desc">Add all three items to cart in one click.</p>
+          </div>
+        </div>
+
+        <div>
+          {%- assign campaign_box_url = routes.all_products_collection_url | append: '?view=build-your-box' -%}
+          {%- if pages['build-your-box'] != blank -%}
+            {%- assign campaign_box_url = pages['build-your-box'].url -%}
+          {%- elsif section.settings.cta_link != blank -%}
+            {%- assign campaign_box_url = section.settings.cta_link -%}
+          {%- endif -%}
+          <a
+            href="{{ campaign_box_url }}"
+            class="button button--primary"
+          >
+            {{ section.settings.cta_label | escape }}
+          </a>
+        </div>
+      </div>
+
+      <div class="kv-box-campaign__media" data-kv-tilt>
+        {%- if section.settings.image != blank -%}
+          {%- assign img_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio -%}
+          {{
+            section.settings.image
+            | image_url: width: 1400
+            | image_tag:
+              widths: '375, 550, 750, 1100, 1400',
+              sizes: '(min-width: 990px) 50vw, 100vw',
+              width: section.settings.image.width,
+              height: img_height,
+              loading: 'lazy',
+              alt: section.settings.image.alt | default: section.settings.heading | escape
+          }}
+        {%- else -%}
+          <img
+            src="{{ 'kv-capsule-eva-kit.jpg' | asset_url }}"
+            alt="KUROVERSE Custom Box Streetwear Combination Kit"
+            width="1131"
+            height="709"
+            loading="lazy"
+          >
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "KUROVERSE Build Box CTA",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "CURATED BUNDLE EXPERIENCE",
+      "label": "Eyebrow label"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "default": "THREE PICKS.\nONE UNIVERSE.",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "default": "Choose any three pieces. Create your own streetwear combination and bring your personal style together in one box.",
+      "label": "Description"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "default": "BUILD YOUR BOX",
+      "label": "CTA button label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Campaign image"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72,
+      "label": "Bottom padding"
+    }
+  ],
+  "presets": [
+    {
+      "name": "KUROVERSE Build Box CTA"
+    }
+  ]
+}
+{% endschema %}

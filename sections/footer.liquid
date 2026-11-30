@@ -100,6 +100,53 @@
                           </li>
                         {%- endfor -%}
                       </ul>
+                    {%- elsif block.settings.fallback_preset == 'shop' -%}
+                      <ul class="footer-block__details-content list-unstyled">
+                        <li><a href="{{ routes.all_products_collection_url }}" class="link link--text list-menu__item list-menu__item--link">All Products</a></li>
+                        <li><a href="{{ collections['hoodies'].url | default: routes.all_products_collection_url }}" class="link link--text list-menu__item list-menu__item--link">Hoodies</a></li>
+                        <li><a href="{{ collections['jackets'].url | default: routes.all_products_collection_url }}" class="link link--text list-menu__item list-menu__item--link">Jackets</a></li>
+                        <li><a href="{{ collections['t-shirts'].url | default: routes.all_products_collection_url }}" class="link link--text list-menu__item list-menu__item--link">T-Shirts</a></li>
+                        <li><a href="{{ collections['sneakers'].url | default: routes.all_products_collection_url }}" class="link link--text list-menu__item list-menu__item--link">Sneakers</a></li>
+                      </ul>
+                    {%- elsif block.settings.fallback_preset == 'help' -%}
+                      {%- assign contact_fallback = routes.root_url | append: '#ContactFooter' -%}
+                      {%- assign shipping_fallback = routes.root_url | append: '#MainContent' -%}
+                      <ul class="footer-block__details-content list-unstyled">
+                        <li><a href="{{ pages['contact'].url | default: contact_fallback }}" class="link link--text list-menu__item list-menu__item--link">Contact</a></li>
+                        <li><a href="{{ pages['faqs'].url | default: routes.search_url }}" class="link link--text list-menu__item list-menu__item--link">FAQs</a></li>
+                        <li><a href="{% if shop.shipping_policy.body != blank %}{{ shop.shipping_policy.url }}{% else %}{{ shipping_fallback }}{% endif %}" class="link link--text list-menu__item list-menu__item--link">Shipping</a></li>
+                        <li><a href="{% if shop.refund_policy.body != blank %}{{ shop.refund_policy.url }}{% else %}{{ shipping_fallback }}{% endif %}" class="link link--text list-menu__item list-menu__item--link">Returns</a></li>
+                      </ul>
+                    {%- elsif block.settings.fallback_preset == 'about' -%}
+                      {%- assign story_fallback = routes.root_url | append: '#kuroverse-brand-story' -%}
+                      {%- assign footer_box_url = routes.all_products_collection_url | append: '?view=build-your-box' -%}
+                      {%- if pages['build-your-box'] != blank -%}
+                        {%- assign footer_box_url = pages['build-your-box'].url -%}
+                      {%- endif -%}
+                      <ul class="footer-block__details-content list-unstyled">
+                        <li><a href="{{ pages['our-story'].url | default: story_fallback }}" class="link link--text list-menu__item list-menu__item--link">Our Story</a></li>
+                        <li><a href="{{ routes.collections_url }}" class="link link--text list-menu__item list-menu__item--link">Collections</a></li>
+                        <li><a href="{{ footer_box_url }}" class="link link--text list-menu__item list-menu__item--link">Build Your Box</a></li>
+                      </ul>
+                    {%- elsif block.settings.fallback_preset == 'follow' -%}
+                      <ul class="footer-block__details-content list-unstyled">
+                        <li>
+                          <a
+                            href="{{ settings.social_instagram_link | default: 'https://instagram.com' }}"
+                            class="link link--text list-menu__item list-menu__item--link"
+                            target="_blank"
+                            rel="noopener"
+                          >Instagram</a>
+                        </li>
+                        <li>
+                          <a
+                            href="{{ settings.social_pinterest_link | default: 'https://pinterest.com' }}"
+                            class="link link--text list-menu__item list-menu__item--link"
+                            target="_blank"
+                            rel="noopener"
+                          >Pinterest</a>
+                        </li>
+                      </ul>
                     {%- endif -%}
                   {%- when 'brand_information' -%}
                     <div class="footer-block__brand-info">
@@ -300,9 +347,10 @@
     <div class="footer__content-bottom-wrapper page-width{% if section.settings.enable_country_selector == false and section.settings.enable_language_selector == false %} footer__content-bottom-wrapper--center{% endif %}">
       <div class="footer__copyright caption">
         <small class="copyright__content"
-          >&copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url -}}
-        </small>
-        <small class="copyright__content">{{ powered_by_link }}</small>
+          >&copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url }} &mdash; WEAR YOUR UNIVERSE.</small>
+        {%- if section.settings.show_powered_by -%}
+          <small class="copyright__content">{{ powered_by_link }}</small>
+        {%- endif -%}
         {%- if section.settings.show_policy -%}
           <ul class="policies list-unstyled">
             {%- for policy in shop.policies -%}
@@ -341,8 +389,21 @@
         {
           "type": "link_list",
           "id": "menu",
-          "default": "footer",
           "label": "t:sections.footer.blocks.link_list.settings.menu.label"
+        },
+        {
+          "type": "select",
+          "id": "fallback_preset",
+          "label": "KUROVERSE fallback column",
+          "info": "Used when no Shopify menu is selected above.",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "shop", "label": "Shop" },
+            { "value": "help", "label": "Help" },
+            { "value": "about", "label": "About" },
+            { "value": "follow", "label": "Follow Us" }
+          ],
+          "default": "none"
         }
       ]
     },
@@ -491,6 +552,12 @@
       "default": true,
       "label": "t:sections.footer.settings.show_policy.label",
       "info": "t:sections.footer.settings.show_policy.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_powered_by",
+      "default": false,
+      "label": "Show Powered by Shopify link"
     },
     {
       "type": "header",

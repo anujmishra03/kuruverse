@@ -1,96 +1,262 @@
 {% doc %}
-  Renders the header menu in the mega menu style.
+  Renders the KUROVERSE desktop navigation with direct category collection links and live Build Your Box counter.
 
-  @param {object} [section] - The current header section context, supplied implicitly when rendered from that section and used for menu settings.
-
-  @example
-  {% render 'header-mega-menu' %}
+  @param {object} [section] - The current header section context.
 {% enddoc %}
 
-<nav class="header__inline-menu">
+{%- liquid
+  assign box_fallback_url = routes.all_products_collection_url | append: '?view=build-your-box'
+  if pages['build-your-box'] != blank
+    assign box_url = pages['build-your-box'].url
+  elsif section.settings.build_your_box_url != blank
+    assign box_url = section.settings.build_your_box_url
+  else
+    assign box_url = box_fallback_url
+  endif
+
+  assign new_drops_url = routes.all_products_collection_url | append: '?view=new-drops'
+  if collections['new-drops'] != blank and collections['new-drops'].all_products_count > 0
+    assign new_drops_url = collections['new-drops'].url
+  elsif collections['latest-drops'] != blank and collections['latest-drops'].all_products_count > 0
+    assign new_drops_url = collections['latest-drops'].url
+  endif
+
+  assign hoodies_url = routes.all_products_collection_url | append: '?view=hoodies'
+  if collections['hoodies'] != blank and collections['hoodies'].all_products_count > 0
+    assign hoodies_url = collections['hoodies'].url
+  endif
+
+  assign tshirts_url = routes.all_products_collection_url | append: '?view=t-shirts'
+  if collections['t-shirts'] != blank and collections['t-shirts'].all_products_count > 0
+    assign tshirts_url = collections['t-shirts'].url
+  endif
+
+  assign jackets_url = routes.all_products_collection_url | append: '?view=jackets'
+  if collections['jackets'] != blank and collections['jackets'].all_products_count > 0
+    assign jackets_url = collections['jackets'].url
+  endif
+
+  assign footwear_url = routes.all_products_collection_url | append: '?view=footwear'
+  if collections['footwear'] != blank and collections['footwear'].all_products_count > 0
+    assign footwear_url = collections['footwear'].url
+  elsif collections['sneakers'] != blank and collections['sneakers'].all_products_count > 0
+    assign footwear_url = collections['sneakers'].url
+  endif
+
+  assign accessories_url = routes.all_products_collection_url | append: '?view=accessories'
+  if collections['accessories'] != blank and collections['accessories'].all_products_count > 0
+    assign accessories_url = collections['accessories'].url
+  endif
+
+  assign active_handle = template.suffix | default: collection.handle | default: ''
+  if collection.handle != blank and collection.handle != 'all'
+    assign active_handle = collection.handle
+  endif
+  assign is_box_page = false
+  if template.suffix == 'build-your-box' or request.path contains 'build-your-box'
+    assign is_box_page = true
+  endif
+
+  assign use_custom_menu = false
+  if section.settings.use_kuroverse_default_nav == false and section.settings.menu != blank and section.settings.menu.links.size > 0
+    assign use_custom_menu = true
+  endif
+-%}
+
+<nav class="header__inline-menu" aria-label="Main navigation">
   <ul class="list-menu list-menu--inline" role="list">
-    {%- for link in section.settings.menu.links -%}
-      <li>
-        {%- if link.links != blank -%}
-          <header-menu>
-            <details id="Details-HeaderMenu-{{ forloop.index }}" class="mega-menu">
-              <summary
-                id="HeaderMenu-{{ link.handle }}"
-                class="header__menu-item list-menu__item link focus-inset"
-              >
-                <span
-                  {%- if link.child_active %}
-                    class="header__active-menu-item"
-                  {% endif %}
+    {%- if use_custom_menu -%}
+      {%- for link in section.settings.menu.links -%}
+        <li>
+          {%- if link.links != blank -%}
+            <header-menu>
+              <details id="Details-HeaderMenu-{{ forloop.index }}" class="mega-menu">
+                <summary
+                  id="HeaderMenu-{{ link.handle }}"
+                  class="header__menu-item list-menu__item link focus-inset"
                 >
-                  {{- link.title | escape -}}
-                </span>
-                {{- 'icon-caret.svg' | inline_asset_content -}}
-              </summary>
-              <div
-                id="MegaMenu-Content-{{ forloop.index }}"
-                class="mega-menu__content color-{{ section.settings.menu_color_scheme }} gradient motion-reduce global-settings-popup"
-                tabindex="-1"
-              >
-                <ul
-                  class="mega-menu__list page-width{% if link.levels == 1 %} mega-menu__list--condensed{% endif %}"
-                  role="list"
+                  <span
+                    {%- if link.child_active %}
+                      class="header__active-menu-item"
+                    {% endif %}
+                  >
+                    {{- link.title | escape -}}
+                  </span>
+                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                </summary>
+                <div
+                  id="MegaMenu-Content-{{ forloop.index }}"
+                  class="mega-menu__content color-{{ section.settings.menu_color_scheme }} gradient motion-reduce global-settings-popup"
+                  tabindex="-1"
                 >
-                  {%- for childlink in link.links -%}
-                    <li>
-                      <a
-                        id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
-                        href="{{ childlink.url }}"
-                        class="mega-menu__link mega-menu__link--level-2 link{% if childlink.current %} mega-menu__link--active{% endif %}"
-                        {% if childlink.current %}
-                          aria-current="page"
-                        {% endif %}
-                      >
-                        {{ childlink.title | escape }}
+                  <div class="page-width kv-mega-grid">
+                    <ul
+                      class="mega-menu__list{% if link.levels == 1 %} mega-menu__list--condensed{% endif %}"
+                      role="list"
+                    >
+                      {%- for childlink in link.links -%}
+                        <li>
+                          <a
+                            id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
+                            href="{{ childlink.url }}"
+                            class="mega-menu__link mega-menu__link--level-2 link{% if childlink.current %} mega-menu__link--active{% endif %}"
+                            {% if childlink.current %}
+                              aria-current="page"
+                            {% endif %}
+                          >
+                            {{ childlink.title | escape }}
+                          </a>
+                          {%- if childlink.links != blank -%}
+                            <ul class="list-unstyled" role="list">
+                              {%- for grandchildlink in childlink.links -%}
+                                <li>
+                                  <a
+                                    id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                    href="{{ grandchildlink.url }}"
+                                    class="mega-menu__link link{% if grandchildlink.current %} mega-menu__link--active{% endif %}"
+                                    {% if grandchildlink.current %}
+                                      aria-current="page"
+                                    {% endif %}
+                                  >
+                                    {{ grandchildlink.title | escape }}
+                                  </a>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                    <div class="kv-mega-feature">
+                      <span class="kv-mega-feature__tag">CUSTOM BUNDLE</span>
+                      <h3 class="kv-mega-feature__title">THREE PICKS. ONE UNIVERSE.</h3>
+                      <p class="kv-mega-feature__copy">Curate any three KUROVERSE pieces into a single streetwear box.</p>
+                      <a href="{{ box_url }}" class="button button--primary">
+                        BUILD YOUR BOX (<span data-header-box-count>0</span>/3)
                       </a>
-                      {%- if childlink.links != blank -%}
-                        <ul class="list-unstyled" role="list">
-                          {%- for grandchildlink in childlink.links -%}
-                            <li>
-                              <a
-                                id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
-                                href="{{ grandchildlink.url }}"
-                                class="mega-menu__link link{% if grandchildlink.current %} mega-menu__link--active{% endif %}"
-                                {% if grandchildlink.current %}
-                                  aria-current="page"
-                                {% endif %}
-                              >
-                                {{ grandchildlink.title | escape }}
-                              </a>
-                            </li>
-                          {%- endfor -%}
-                        </ul>
-                      {%- endif -%}
-                    </li>
-                  {%- endfor -%}
-                </ul>
-              </div>
-            </details>
-          </header-menu>
-        {%- else -%}
-          <a
-            id="HeaderMenu-{{ link.handle }}"
-            href="{{ link.url }}"
-            class="header__menu-item list-menu__item link link--text focus-inset"
-            {% if link.current %}
-              aria-current="page"
-            {% endif %}
-          >
-            <span
-              {%- if link.current %}
-                class="header__active-menu-item"
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </header-menu>
+          {%- else -%}
+            {%- assign is_box_link = false -%}
+            {%- if link.url contains 'build-your-box' or link.title == 'BUILD YOUR BOX' -%}
+              {%- assign is_box_link = true -%}
+            {%- endif -%}
+            <a
+              id="HeaderMenu-{{ link.handle }}"
+              href="{% if is_box_link %}{{ box_url }}{% else %}{{ link.url }}{% endif %}"
+              class="header__menu-item list-menu__item link link--text focus-inset{% if is_box_link %} header__menu-item--highlight{% endif %}"
+              {% if is_box_link %}data-header-box-link{% endif %}
+              {% if link.current %}
+                aria-current="page"
               {% endif %}
             >
-              {{- link.title | escape -}}
-            </span>
-          </a>
-        {%- endif -%}
+              <span
+                {%- if link.current %}
+                  class="header__active-menu-item"
+                {% endif %}
+              >
+                {{- link.title | escape -}}
+                {%- if is_box_link %} (<span data-header-box-count>0</span>/3){% endif -%}
+              </span>
+            </a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    {%- else -%}
+      <li>
+        <a
+          id="HeaderMenu-new-drops"
+          href="{{ new_drops_url }}"
+          class="header__menu-item list-menu__item link link--text focus-inset"
+          {% if active_handle == 'new-drops' or active_handle == 'latest-drops' %}
+            aria-current="page"
+          {% endif %}
+        >
+          <span {% if active_handle == 'new-drops' or active_handle == 'latest-drops' %}class="header__active-menu-item"{% endif %}>
+            NEW DROPS
+          </span>
+        </a>
       </li>
-    {%- endfor -%}
+
+      <li>
+        <a
+          id="HeaderMenu-hoodies"
+          href="{{ hoodies_url }}"
+          class="header__menu-item list-menu__item link link--text focus-inset"
+          {% if active_handle == 'hoodies' %}aria-current="page"{% endif %}
+        >
+          <span {% if active_handle == 'hoodies' %}class="header__active-menu-item"{% endif %}>
+            HOODIES
+          </span>
+        </a>
+      </li>
+
+      <li>
+        <a
+          id="HeaderMenu-t-shirts"
+          href="{{ tshirts_url }}"
+          class="header__menu-item list-menu__item link link--text focus-inset"
+          {% if active_handle == 't-shirts' %}aria-current="page"{% endif %}
+        >
+          <span {% if active_handle == 't-shirts' %}class="header__active-menu-item"{% endif %}>
+            T-SHIRTS
+          </span>
+        </a>
+      </li>
+
+      <li>
+        <a
+          id="HeaderMenu-jackets"
+          href="{{ jackets_url }}"
+          class="header__menu-item list-menu__item link link--text focus-inset"
+          {% if active_handle == 'jackets' %}aria-current="page"{% endif %}
+        >
+          <span {% if active_handle == 'jackets' %}class="header__active-menu-item"{% endif %}>
+            JACKETS
+          </span>
+        </a>
+      </li>
+
+      <li>
+        <a
+          id="HeaderMenu-footwear"
+          href="{{ footwear_url }}"
+          class="header__menu-item list-menu__item link link--text focus-inset"
+          {% if active_handle == 'footwear' or active_handle == 'sneakers' %}aria-current="page"{% endif %}
+        >
+          <span {% if active_handle == 'footwear' or active_handle == 'sneakers' %}class="header__active-menu-item"{% endif %}>
+            FOOTWEAR
+          </span>
+        </a>
+      </li>
+
+      <li>
+        <a
+          id="HeaderMenu-accessories"
+          href="{{ accessories_url }}"
+          class="header__menu-item list-menu__item link link--text focus-inset"
+          {% if active_handle == 'accessories' %}aria-current="page"{% endif %}
+        >
+          <span {% if active_handle == 'accessories' %}class="header__active-menu-item"{% endif %}>
+            ACCESSORIES
+          </span>
+        </a>
+      </li>
+
+      <li>
+        <a
+          id="HeaderMenu-build-your-box"
+          href="{{ box_url }}"
+          class="header__menu-item list-menu__item link link--text focus-inset header__menu-item--highlight{% if is_box_page %} is-active{% endif %}"
+          data-header-box-link
+          {% if is_box_page %}aria-current="page"{% endif %}
+        >
+          <span>BUILD YOUR BOX (<span data-header-box-count>0</span>/3)</span>
+        </a>
+      </li>
+    {%- endif -%}
   </ul>
 </nav>

@@ -1,0 +1,18 @@
+{
+  "sections": {
+    "build_your_box": {
+      "type": "build-your-box",
+      "settings": {
+        "eyebrow": "CUSTOM STREETWEAR CURATION",
+        "heading": "BUILD YOUR OWN BOX.",
+        "subheading": "Choose any three pieces from the KUROVERSE collection. Mix styles or pick multiple variants, then add your box in one click.",
+        "products_limit": 24,
+        "box_name": "KUROVERSE CUSTOM BOX",
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": [
+    "build_your_box"
+  ]
+}

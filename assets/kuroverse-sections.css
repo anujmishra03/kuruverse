@@ -1,0 +1,428 @@
+/* ==========================================================================
+   KUROVERSE Editorial Homepage Sections
+   ========================================================================== */
+
+/* Shared editorial container & spacing */
+.kv-section {
+  background-color: var(--kv-bg-primary);
+  color: var(--kv-text-primary);
+  border-bottom: 1px solid var(--kv-border);
+}
+
+.kv-section--surface {
+  background-color: var(--kv-bg-secondary);
+}
+
+.kv-placeholder-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 32rem;
+  background: linear-gradient(135deg, #161616 0%, #222222 50%, #141414 100%);
+  border: 1px solid var(--kv-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+  overflow: hidden;
+}
+
+.kv-placeholder-frame::before {
+  content: '';
+  position: absolute;
+  inset: 1.6rem;
+  border: 1px dashed rgba(245, 243, 239, 0.14);
+  pointer-events: none;
+}
+
+.kv-placeholder-frame__kanji {
+  font-family: var(--kv-font-display);
+  font-size: clamp(3.6rem, 6vw, 6.4rem);
+  letter-spacing: 0.2em;
+  color: rgba(245, 243, 239, 0.08);
+  user-select: none;
+  line-height: 1;
+}
+
+.kv-placeholder-frame__label {
+  margin-top: 1.2rem;
+  font-size: 1.15rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--kv-text-secondary);
+}
+
+/* 1. Hero Campaign */
+.kv-hero {
+  position: relative;
+  min-height: clamp(54rem, 84vh, 88rem);
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--kv-bg-primary);
+  border-bottom: 1px solid var(--kv-border);
+  overflow: hidden;
+}
+
+.kv-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.kv-hero__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.kv-hero__img--mobile {
+  display: block;
+}
+
+.kv-hero__img--desktop {
+  display: none;
+}
+
+@media screen and (min-width: 750px) {
+  .kv-hero__img--mobile {
+    display: none;
+  }
+
+  .kv-hero__img--desktop {
+    display: block;
+  }
+}
+
+.kv-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(16, 16, 16, 0.94) 0%,
+    rgba(16, 16, 16, 0.62) 45%,
+    rgba(16, 16, 16, 0.28) 100%
+  );
+  pointer-events: none;
+}
+
+.kv-hero__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: 8rem;
+  padding-bottom: 5.6rem;
+}
+
+@media screen and (min-width: 990px) {
+  .kv-hero__inner {
+    padding-bottom: 8rem;
+  }
+}
+
+.kv-hero__content {
+  max-width: 78rem;
+}
+
+.kv-hero__title {
+  margin: 1.4rem 0 1.8rem;
+  font-size: clamp(5rem, 9.2vw, 11rem);
+  line-height: 0.94;
+  letter-spacing: 0.02em;
+  color: var(--kv-white);
+}
+
+.kv-hero__subtitle {
+  margin: 0 0 3.2rem;
+  max-width: 48ch;
+  font-size: clamp(1.6rem, 1.8vw, 1.9rem);
+  color: var(--kv-text-primary);
+  opacity: 0.88;
+}
+
+.kv-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+}
+
+.kv-hero__actions .button {
+  min-width: 20rem;
+  min-height: 5rem;
+}
+
+.kv-hero__meta-bar {
+  margin-top: 4.8rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(245, 243, 239, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.4rem 4.8rem;
+  font-size: 1.15rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--kv-text-secondary);
+}
+
+/* 2. Brand Introduction */
+.kv-split-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3.6rem;
+  align-items: center;
+}
+
+@media screen and (min-width: 990px) {
+  .kv-split-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 6.4rem;
+  }
+
+  .kv-split-grid--reverse .kv-split-grid__media {
+    order: -1;
+  }
+}
+
+.kv-editorial-title {
+  margin: 1.4rem 0 2rem;
+  font-size: clamp(3.6rem, 5.2vw, 6.2rem);
+  line-height: 0.98;
+}
+
+.kv-editorial-copy {
+  margin: 0 0 2.8rem;
+  font-size: 1.65rem;
+  line-height: 1.65;
+  color: var(--kv-text-secondary);
+  max-width: 52ch;
+}
+
+.kv-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6rem;
+  padding-top: 2.4rem;
+  border-top: 1px solid var(--kv-border);
+}
+
+@media screen and (max-width: 600px) {
+  .kv-pillars {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kv-pillar__num {
+  display: block;
+  font-family: var(--kv-font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.14em;
+  color: var(--kv-accent-crimson);
+  margin-bottom: 0.4rem;
+}
+
+.kv-pillar__label {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kv-text-primary);
+}
+
+.kv-editorial-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background-color: var(--kv-bg-card);
+  border: 1px solid var(--kv-border);
+  overflow: hidden;
+}
+
+.kv-editorial-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 3. Shop By Category */
+.kv-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 3.6rem;
+}
+
+.kv-section-header__title {
+  margin: 1rem 0 0;
+  font-size: clamp(3.2rem, 4.4vw, 5rem);
+}
+
+.kv-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+@media screen and (min-width: 990px) {
+  .kv-category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+.kv-category-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  background-color: var(--kv-bg-card);
+  border: 1px solid var(--kv-border);
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--kv-text-primary);
+  transition: border-color var(--kv-transition);
+}
+
+.kv-category-card:hover {
+  border-color: var(--kv-accent-crimson);
+}
+
+.kv-category-card__media {
+  position: absolute;
+  inset: 0;
+}
+
+.kv-category-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kv-category-card:hover .kv-category-card__media img {
+  transform: scale(1.05);
+}
+
+.kv-category-card__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(16, 16, 16, 0.92) 0%, rgba(16, 16, 16, 0.25) 55%, rgba(16, 16, 16, 0.08) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem;
+}
+
+.kv-category-card__index {
+  font-size: 1.1rem;
+  letter-spacing: 0.16em;
+  color: var(--kv-accent-crimson);
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.kv-category-card__title {
+  margin: 0;
+  font-size: clamp(2.2rem, 2.5vw, 3rem);
+  color: var(--kv-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.kv-category-card__arrow {
+  width: 1.6rem;
+  height: 1.6rem;
+  transition: transform var(--kv-transition);
+}
+
+.kv-category-card:hover .kv-category-card__arrow {
+  transform: translateX(4px);
+}
+
+/* 4. Build Your Box Campaign */
+.kv-box-campaign {
+  background-color: var(--kv-bg-secondary);
+  border-top: 1px solid var(--kv-border);
+  border-bottom: 1px solid var(--kv-border);
+}
+
+.kv-box-campaign__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3.6rem;
+  align-items: stretch;
+}
+
+@media screen and (min-width: 990px) {
+  .kv-box-campaign__grid {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 5.6rem;
+  }
+}
+
+.kv-box-campaign__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kv-box-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin: 2.8rem 0 3.2rem;
+}
+
+@media screen and (max-width: 600px) {
+  .kv-box-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kv-box-step {
+  background-color: var(--kv-bg-card);
+  border: 1px solid var(--kv-border);
+  padding: 1.6rem;
+}
+
+.kv-box-step__num {
+  display: block;
+  font-family: var(--kv-font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.14em;
+  color: var(--kv-accent-crimson);
+  margin-bottom: 0.4rem;
+}
+
+.kv-box-step__title {
+  margin: 0;
+  font-size: 1.55rem;
+  letter-spacing: 0.06em;
+}
+
+.kv-box-step__desc {
+  margin: 0.4rem 0 0;
+  font-size: 1.25rem;
+  color: var(--kv-text-secondary);
+}
+
+.kv-box-campaign__media {
+  position: relative;
+  min-height: 36rem;
+  border: 1px solid var(--kv-border);
+  background-color: var(--kv-bg-card);
+  overflow: hidden;
+}
+
+.kv-box-campaign__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

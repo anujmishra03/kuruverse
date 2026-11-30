@@ -41,6 +41,22 @@
     if ratio == 0 or ratio == null
       assign ratio = 1
     endif
+
+    assign is_new_product = false
+    assign is_limited_product = false
+    assign new_tag_needle = settings.new_badge_tag | default: 'new' | downcase | strip
+    for tag in card_product.tags
+      assign tag_lower = tag | downcase | strip
+      if new_tag_needle != blank and tag_lower == new_tag_needle or tag_lower == 'new-drop' or tag_lower == 'new drop'
+        assign is_new_product = true
+      endif
+      if tag_lower == 'limited' or tag_lower == 'limited-edition' or tag_lower == 'limited edition'
+        assign is_limited_product = true
+      endif
+    endfor
+    if card_product.metafields.custom.is_new == true
+      assign is_new_product = true
+    endif
   -%}
 
   <product-component view-event-payload="{{ card_product | standard_event_data: 'view', context: product_view_context | escape }}">
@@ -128,21 +144,29 @@
                 </a>
               </h3>
             </div>
-            <div class="card__badge {{ settings.badge_position }}">
+            <div class="card__badge {{ settings.badge_position }} kv-badge-stack">
               {%- if card_product.available == false -%}
                 <span
                   id="NoMediaStandardBadge-{{ section_id }}-{{ card_product.id }}"
-                  class="badge badge--bottom-left color-{{ settings.sold_out_badge_color_scheme }}"
+                  class="badge badge--bottom-left kv-badge--soldout color-{{ settings.sold_out_badge_color_scheme }}"
                 >
                   {{- 'products.product.sold_out' | t -}}
                 </span>
-              {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
-                <span
-                  id="NoMediaStandardBadge-{{ section_id }}-{{ card_product.id }}"
-                  class="badge badge--bottom-left color-{{ settings.sale_badge_color_scheme }}"
-                >
-                  {{- 'products.product.on_sale' | t -}}
-                </span>
+              {%- else -%}
+                {%- if is_new_product -%}
+                  <span class="badge badge--bottom-left kv-badge--new">NEW DROP</span>
+                {%- endif -%}
+                {%- if is_limited_product -%}
+                  <span class="badge badge--bottom-left kv-badge--new">LIMITED EDITION</span>
+                {%- endif -%}
+                {%- if card_product.compare_at_price > card_product.price -%}
+                  <span
+                    id="NoMediaStandardBadge-{{ section_id }}-{{ card_product.id }}"
+                    class="badge badge--bottom-left kv-badge--sale color-{{ settings.sale_badge_color_scheme }}"
+                  >
+                    {{- 'products.product.on_sale' | t -}}
+                  </span>
+                {%- endif -%}
               {%- endif -%}
             </div>
           </div>
@@ -209,6 +233,7 @@
               {%- endif -%}
 
               {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}
+              {% render 'card-product-variants', card_product: card_product %}
               {%- if card_product.quantity_price_breaks_configured? -%}
                 {% if card_product.variants_count == 1 and quick_add == 'bulk' %}
                   {% liquid
@@ -517,6 +542,7 @@
                             <h3>{{ card_product.title | escape }}</h3>
                           </a>
                           {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}
+              {% render 'card-product-variants', card_product: card_product %}
                           {%- if card_product.quantity_price_breaks_configured? -%}
                             <div class="card__information-volume-pricing-note">
                               <span class="caption">{{ 'products.product.volume_pricing.note' | t }}</span>
@@ -532,6 +558,7 @@
                             </h3>
                           </a>
                           {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}
+              {% render 'card-product-variants', card_product: card_product %}
                           {%- if card_product.quantity_price_breaks_configured? -%}
                             <div class="card__information-volume-pricing-note">
                               <span class="caption">{{ 'products.product.volume_pricing.note' | t }}</span>
@@ -552,21 +579,30 @@
               </div>
             {% endif %}
           {% endif %}
-          <div class="card__badge {{ settings.badge_position }}">
+          {% render 'card-box-control', card_product: card_product, section_id: section_id %}
+          <div class="card__badge {{ settings.badge_position }} kv-badge-stack">
             {%- if card_product.available == false -%}
               <span
                 id="Badge-{{ section_id }}-{{ card_product.id }}"
-                class="badge badge--bottom-left color-{{ settings.sold_out_badge_color_scheme }}"
+                class="badge badge--bottom-left kv-badge--soldout color-{{ settings.sold_out_badge_color_scheme }}"
               >
                 {{- 'products.product.sold_out' | t -}}
               </span>
-            {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
-              <span
-                id="Badge-{{ section_id }}-{{ card_product.id }}"
-                class="badge badge--bottom-left color-{{ settings.sale_badge_color_scheme }}"
-              >
-                {{- 'products.product.on_sale' | t -}}
-              </span>
+            {%- else -%}
+              {%- if is_new_product -%}
+                <span class="badge badge--bottom-left kv-badge--new">NEW DROP</span>
+              {%- endif -%}
+              {%- if is_limited_product -%}
+                <span class="badge badge--bottom-left kv-badge--new">LIMITED EDITION</span>
+              {%- endif -%}
+              {%- if card_product.compare_at_price > card_product.price -%}
+                <span
+                  id="Badge-{{ section_id }}-{{ card_product.id }}"
+                  class="badge badge--bottom-left kv-badge--sale color-{{ settings.sale_badge_color_scheme }}"
+                >
+                  {{- 'products.product.on_sale' | t -}}
+                </span>
+              {%- endif -%}
             {%- endif -%}
           </div>
         </div>

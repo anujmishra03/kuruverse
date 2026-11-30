@@ -1,0 +1,182 @@
+{{ 'kuroverse-sections.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<section class="kv-section section-{{ section.id }}-padding color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    <div class="kv-split-grid">
+      <div class="kv-split-grid__text">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="kv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        <h2 class="kv-editorial-title kv-3d-text kv-3d-reveal">{{ section.settings.heading | newline_to_br }}</h2>
+
+        {%- if section.settings.description != blank -%}
+          <p class="kv-editorial-copy">{{ section.settings.description | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.cta_label != blank -%}
+          <div style="margin-bottom: 3.2rem;">
+            <a
+              href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}"
+              class="button button--secondary"
+            >
+              {{ section.settings.cta_label | escape }}
+            </a>
+          </div>
+        {%- endif -%}
+
+        <div class="kv-pillars">
+          <div>
+            <span class="kv-pillar__num">01 //</span>
+            <span class="kv-pillar__label">{{ section.settings.pillar_1 | escape }}</span>
+          </div>
+          <div>
+            <span class="kv-pillar__num">02 //</span>
+            <span class="kv-pillar__label">{{ section.settings.pillar_2 | escape }}</span>
+          </div>
+          <div>
+            <span class="kv-pillar__num">03 //</span>
+            <span class="kv-pillar__label">{{ section.settings.pillar_3 | escape }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kv-split-grid__media">
+        <div class="kv-editorial-media" data-kv-tilt>
+          {%- if section.settings.image != blank -%}
+            {%- assign img_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio -%}
+            {{
+              section.settings.image
+              | image_url: width: 1400
+              | image_tag:
+                widths: '375, 550, 750, 1100, 1400',
+                sizes: '(min-width: 990px) 45vw, 100vw',
+                width: section.settings.image.width,
+                height: img_height,
+                loading: 'lazy',
+                alt: section.settings.image.alt | default: section.settings.heading | escape
+            }}
+          {%- else -%}
+            <img
+              src="{{ 'kv-hoodie-crimson-fox.jpg' | asset_url }}"
+              alt="KUROVERSE Neon Streetwear Hoodie Lookbook"
+              width="991"
+              height="730"
+              loading="lazy"
+            >
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "KUROVERSE Brand Intro",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "THE PHILOSOPHY",
+      "label": "Eyebrow label"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "default": "NOT JUST MERCH.\nIT'S AN IDENTITY.",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "default": "KUROVERSE brings anime-inspired culture into everyday streetwear. Explore designs influenced by imagination, individuality, and the worlds that inspire us.",
+      "label": "Description"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "default": "SHOP ALL PIECES",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "pillar_1",
+      "default": "OVERSIZED SILHOUETTES",
+      "label": "Pillar 1"
+    },
+    {
+      "type": "text",
+      "id": "pillar_2",
+      "default": "GRAPHIC ARCHIVE",
+      "label": "Pillar 2"
+    },
+    {
+      "type": "text",
+      "id": "pillar_3",
+      "default": "LIMITED CAPSULES",
+      "label": "Pillar 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Editorial image"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72,
+      "label": "Bottom padding"
+    }
+  ],
+  "presets": [
+    {
+      "name": "KUROVERSE Brand Intro"
+    }
+  ]
+}
+{% endschema %}

@@ -1,23 +1,48 @@
 <style type="text/css">
   .template-404 .title + * {
-    margin-top: 1rem;
+    margin-top: 1.4rem;
   }
 
-  @media screen and (min-width: 750px) {
-    .template-404 .title + * {
-      margin-top: 2rem;
-    }
+  .template-404 {
+    padding: 8rem 2rem;
+    min-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
   }
 </style>
 
-<div class="template-404 page-width page-margin center">
-  <p>
-    {{ 'templates.404.subtext' | t }}
-  </p>
-  <h1 class="title">
-    {{ 'templates.404.title' | t }}
-  </h1>
-  <a href="{{ routes.all_products_collection_url }}" class="button">
-    {{ 'general.continue_shopping' | t }}
-  </a>
+<div class="template-404 page-width center">
+  {%- if request.path contains 'build-your-box' -%}
+    <span class="kv-eyebrow">CUSTOM STREETWEAR CURATION</span>
+    <h1 class="title kv-3d-text kv-3d-text--hero">LOADING BUILD YOUR BOX...</h1>
+    <p class="kv-muted">Redirecting you to the interactive 3-piece KUROVERSE Box Builder.</p>
+    <a href="{{ routes.all_products_collection_url }}?view=build-your-box" class="button button--primary">
+      OPEN BUILD YOUR BOX
+    </a>
+    <script>
+      window.location.replace('{{ routes.all_products_collection_url }}?view=build-your-box');
+    </script>
+  {%- else -%}
+    <span class="kv-eyebrow">ARCHIVE // 404</span>
+    <h1 class="title kv-3d-text kv-3d-text--hero">
+      {{ 'templates.404.title' | t }}
+    </h1>
+    <p class="kv-muted">
+      That drop or page isn't published yet. Explore all active KUROVERSE pieces or build your 3-piece box.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center;">
+      <a href="{{ routes.all_products_collection_url }}" class="button button--primary">
+        EXPLORE ALL DROPS
+      </a>
+      <a
+        href="{% if pages['build-your-box'] != blank %}{{ pages['build-your-box'].url }}{% else %}{{ routes.all_products_collection_url }}?view=build-your-box{% endif %}"
+        class="button button--secondary"
+      >
+        BUILD YOUR BOX
+      </a>
+    </div>
+  {%- endif -%}
 </div>

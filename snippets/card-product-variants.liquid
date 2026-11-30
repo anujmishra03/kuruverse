@@ -1,0 +1,23 @@
+{% doc %}
+  Renders variant availability chips for the product's primary option on product cards.
+
+  @param {product} card_product - Shopify product object.
+{% enddoc %}
+
+{%- if card_product.has_only_default_variant == false and card_product.options_with_values.size > 0 -%}
+  {%- assign primary_option = card_product.options_with_values.first -%}
+  <div class="kv-card-variants" aria-label="{{ primary_option.name | escape }}">
+    {%- for opt_val in primary_option.values limit: 6 -%}
+      {%- assign opt_available = false -%}
+      {%- for v in card_product.variants -%}
+        {%- if v.option1 == opt_val and v.available -%}
+          {%- assign opt_available = true -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <span class="kv-card-variant-chip{% unless opt_available %} kv-card-variant-chip--soldout{% endunless %}">
+        {{ opt_val | escape }}
+      </span>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

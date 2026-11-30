@@ -1,0 +1,109 @@
+{% doc %}
+  Renders the persistent KUROVERSE floating Custom Box trigger and slide-out Box, Billing & Save-for-Later drawer.
+{% enddoc %}
+
+{%- liquid
+  assign box_page_url = routes.all_products_collection_url | append: '?view=build-your-box'
+  if pages['build-your-box'] != blank
+    assign box_page_url = pages['build-your-box'].url
+  endif
+-%}
+
+<kuroverse-box-drawer class="kv-box-drawer" aria-live="polite">
+  <button
+    type="button"
+    class="kv-box-fab"
+    data-box-drawer-open
+    aria-label="Open Custom Box and Billing summary"
+  >
+    <span class="kv-box-fab__dot" aria-hidden="true"></span>
+    <span class="kv-box-fab__label">YOUR BOX</span>
+    <span class="kv-box-fab__count" data-box-drawer-fab-count>0 / 3</span>
+  </button>
+
+  <div class="kv-box-toast" data-kv-box-toast role="status" aria-live="polite">
+    <span class="kv-box-toast__msg" data-kv-box-toast-msg></span>
+    <a href="{{ box_page_url }}" class="kv-box-toast__cta" data-kv-box-toast-cta>REVIEW YOUR BOX</a>
+  </div>
+
+  <div class="kv-box-drawer__overlay" data-box-drawer-overlay></div>
+
+  <aside
+    class="kv-box-drawer__panel"
+    data-box-drawer-panel
+    role="dialog"
+    aria-modal="true"
+    aria-label="KUROVERSE Custom Box and Billing"
+    tabindex="-1"
+  >
+    <div class="kv-box-drawer__header">
+      <div>
+        <span class="kv-eyebrow">3-PIECE BUNDLE</span>
+        <h2 class="kv-box-drawer__title">YOUR BOX &amp; BILLING</h2>
+      </div>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <span class="kv-box-summary__counter" data-drawer-box-counter>0 / 3 PIECES</span>
+        <button
+          type="button"
+          class="kv-mobile-drawer-close"
+          data-box-drawer-close
+          aria-label="{{ 'accessibility.close' | t }}"
+        >
+          <span class="svg-wrapper">{{- 'icon-close.svg' | inline_asset_content -}}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="kv-box-drawer__body">
+      <div class="kv-box-alert" data-drawer-box-notice role="status" hidden></div>
+
+      <div class="kv-box-summary__slots" data-drawer-box-slots></div>
+
+      <div class="kv-billing-card" aria-label="Box billing breakdown">
+        <h3 class="kv-billing-card__heading">BILLING BREAKDOWN</h3>
+        <div class="kv-billing-row">
+          <span>ITEMS SUBTOTAL</span>
+          <strong data-drawer-box-subtotal>{{ 0 | money }}</strong>
+        </div>
+        <div class="kv-billing-row kv-billing-row--savings" data-drawer-box-savings-row hidden>
+          <span>SALE SAVINGS</span>
+          <strong data-drawer-box-savings>-{{ 0 | money }}</strong>
+        </div>
+        <div class="kv-billing-row">
+          <span>SHIPPING</span>
+          <span>Calculated at checkout</span>
+        </div>
+        <div class="kv-billing-row">
+          <span>TAXES</span>
+          <span>{% if cart.taxes_included %}Included{% else %}Calculated at checkout{% endif %}</span>
+        </div>
+        <div class="kv-billing-row kv-billing-row--total">
+          <span>ESTIMATED BOX TOTAL</span>
+          <strong data-drawer-box-total>{{ 0 | money }}</strong>
+        </div>
+      </div>
+
+      <div class="kv-box-summary__actions">
+        <button type="button" class="button button--primary kv-box-summary__submit" data-drawer-box-checkout disabled>
+          SELECT 3 MORE PIECES
+        </button>
+        <div class="kv-box-drawer__secondary-actions">
+          <button type="button" class="kv-box-summary__clear" data-drawer-box-save disabled>
+            SAVE FOR LATER
+          </button>
+          <button type="button" class="kv-box-summary__clear" data-drawer-box-clear disabled>
+            CLEAR BOX
+          </button>
+        </div>
+        <a href="{{ box_page_url }}" class="button button--secondary" style="width: 100%; text-align: center;">
+          OPEN FULL BOX BUILDER PAGE
+        </a>
+      </div>
+
+      <div class="kv-saved-section">
+        <h3 class="kv-billing-card__heading">SAVED FOR LATER</h3>
+        <div class="kv-saved-list" data-drawer-saved-list></div>
+      </div>
+    </div>
+  </aside>
+</kuroverse-box-drawer>

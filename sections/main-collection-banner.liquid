@@ -9,21 +9,115 @@
   }
 {%- endstyle -%}
 
-<div class="collection-hero{% if section.settings.show_collection_image and collection.image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
+{%- liquid
+  assign col_handle = collection.handle | default: 'all'
+  if template.suffix != blank and col_handle == 'all'
+    assign col_handle = template.suffix
+  endif
+
+  assign display_title = collection.title
+  assign fallback_desc = 'Explore anime-inspired KUROVERSE streetwear. Add any three pieces across categories to complete your custom box.'
+  assign fallback_img = 'kv-hero-tokyo.jpg'
+  assign fb_w = 1408
+  assign fb_h = 768
+
+  if col_handle contains 'hoodie'
+    if collection.handle == 'all'
+      assign display_title = 'HOODIES'
+    endif
+    assign fallback_desc = 'Heavyweight oversized fleece and graphic hoodies crafted for everyday street presence.'
+    assign fallback_img = 'kv-hoodie-gojo-wash.jpg'
+    assign fb_w = 753
+    assign fb_h = 751
+  elsif col_handle contains 't-shirt' or col_handle contains 'tee'
+    if collection.handle == 'all'
+      assign display_title = 'T-SHIRTS'
+    endif
+    assign fallback_desc = 'Boxy drop-shoulder graphic tees blending anime illustration with Japanese urban typography.'
+    assign fallback_img = 'kv-tee-tanjiro-back.jpg'
+    assign fb_w = 745
+    assign fb_h = 724
+  elsif col_handle contains 'jacket'
+    if collection.handle == 'all'
+      assign display_title = 'JACKETS'
+    endif
+    assign fallback_desc = 'Technical outerwear and layered streetwear shells built for bold silhouettes.'
+    assign fallback_img = 'kv-jacket-heavy-mech.jpg'
+    assign fb_w = 585
+    assign fb_h = 421
+  elsif col_handle contains 'footwear' or col_handle contains 'sneaker'
+    if collection.handle == 'all'
+      assign display_title = 'FOOTWEAR'
+    endif
+    assign fallback_desc = 'Collector anime-inspired high-tops and technical street footwear.'
+    assign fallback_img = 'kv-sneaker-jujutsu.jpg'
+    assign fb_w = 745
+    assign fb_h = 717
+  elsif col_handle contains 'accessor'
+    if collection.handle == 'all'
+      assign display_title = 'ACCESSORIES'
+    endif
+    assign fallback_desc = 'Curated finishing essentials to complete your KUROVERSE rotation.'
+    assign fallback_img = 'kv-capsule-eva-kit.jpg'
+    assign fb_w = 1131
+    assign fb_h = 709
+  elsif col_handle contains 'new-drop' or col_handle contains 'latest'
+    if collection.handle == 'all'
+      assign display_title = 'NEW DROPS'
+    endif
+    assign fallback_desc = 'The newest seasonal arrivals and limited archive releases from KUROVERSE.'
+    assign fallback_img = 'kv-hoodie-crimson-fox.jpg'
+    assign fb_w = 991
+    assign fb_h = 730
+  endif
+
+  assign display_count = collection.products_count
+  if collection.products.size == 0
+    capture archive_count_raw
+      render 'kuroverse-archive-catalog', category: col_handle, count_only: true
+    endcapture
+    assign display_count = archive_count_raw | strip | plus: 0
+  endif
+
+  assign box_url = routes.all_products_collection_url | append: '?view=build-your-box'
+  if pages['build-your-box'] != blank
+    assign box_url = pages['build-your-box'].url
+  endif
+-%}
+
+<div class="collection-hero collection-hero--with-image color-{{ section.settings.color_scheme }} gradient">
   <div class="collection-hero__inner page-width {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
     <div class="collection-hero__text-wrapper">
+      <span class="kv-eyebrow">KUROVERSE ARCHIVE // CATEGORY</span>
       <h1 class="collection-hero__title">
         <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
-        {{- collection.title | escape -}}
+        {{- display_title | escape -}}
       </h1>
 
       {%- if section.settings.show_collection_description -%}
-        <div class="collection-hero__description rte">{{ collection.description }}</div>
+        <div class="collection-hero__description rte">
+          {%- if collection.description != blank and collection.handle != 'all' -%}
+            {{ collection.description }}
+          {%- else -%}
+            <p>{{ fallback_desc }}</p>
+          {%- endif -%}
+        </div>
       {%- endif -%}
+
+      <div class="kv-collection-meta-bar">
+        <span class="kv-collection-count">
+          {{ display_count }}
+          {% if display_count == 1 %}PRODUCT{% else %}PRODUCTS{% endif %}
+        </span>
+        <div class="kv-collection-box-pill">
+          <span>CUSTOM BOX: <strong data-header-box-count>0</strong><strong>/3</strong> SELECTED</span>
+          <a href="{{ box_url }}" class="kv-collection-box-pill__link">REVIEW YOUR BOX</a>
+        </div>
+      </div>
     </div>
 
     {%- if section.settings.show_collection_image and collection.image -%}
-      <div class="collection-hero__image-container media gradient">
+      <div class="collection-hero__image-container media gradient" data-kv-tilt>
         <img
           srcset="
             {%- if collection.image.width >= 165 -%}{{ collection.image | image_url: width: 165 }} 165w,{%- endif -%}
@@ -36,9 +130,18 @@
           "
           src="{{ collection.image | image_url: width: 750 }}"
           sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
-          alt="{{ collection.image.alt | escape }}"
+          alt="{{ collection.image.alt | default: display_title | escape }}"
           width="{{ collection.image.width }}"
           height="{{ collection.image.height }}"
+        >
+      </div>
+    {%- elsif section.settings.show_collection_image -%}
+      <div class="collection-hero__image-container media gradient" data-kv-tilt>
+        <img
+          src="{{ fallback_img | asset_url }}"
+          alt="{{ display_title | escape }}"
+          width="{{ fb_w }}"
+          height="{{ fb_h }}"
         >
       </div>
     {%- endif -%}
@@ -63,14 +166,14 @@
     {
       "type": "checkbox",
       "id": "show_collection_image",
-      "default": false,
+      "default": true,
       "label": "t:sections.main-collection-banner.settings.show_collection_image.label"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
+      "default": "scheme-2"
     }
   ]
 }

@@ -1,0 +1,327 @@
+{% doc %}
+  Renders KUROVERSE archive product cards from curated theme image assets when Shopify Admin collections have 0 published products.
+  All cards connect directly to window.KuroverseBoxStore (`ADD TO BOX` -> `ADDED ✓` -> `BUILD YOUR BOX`).
+
+  @param {string} [category] - Filter category slug: all, new-drops, hoodies, t-shirts, jackets, footwear, accessories.
+  @param {string} [section_id] - Parent section ID.
+  @param {string} [render_mode] - 'collection' (product-grid li/card) or 'builder' (kv-box-card inside Build Your Box grid).
+  @param {boolean} [count_only] - When true, outputs only the matching product count integer.
+{% enddoc %}
+
+{%- liquid
+  assign target_cat = category | default: 'all' | downcase | strip
+  assign mode = render_mode | default: 'collection'
+
+  capture raw_catalog
+    echo '9001|Split Infinity Acid-Wash Hoodie|split-infinity-hoodie|hoodies|Hoodies|NEW DROP|12800|15000|kv-hoodie-gojo-wash.jpg|S,M,L,XL|480GSM heavy acid-wash French terry with purple infinity sleeve artwork.~~~'
+    echo '9002|Midnight Crow Archive Hoodie|midnight-crow-hoodie|hoodies|Hoodies|LIMITED EDITION|13500|0|kv-hoodie-itachi.jpg|S,M,L,XL|Oversized washed charcoal fleece featuring crimson brush-stroke kanji print.~~~'
+    echo '9003|Crimson Kitsune Heavy Hoodie|crimson-kitsune-hoodie|hoodies|Hoodies|NEW DROP|12400|14500|kv-hoodie-crimson-fox.jpg|S,M,L,XL|Relaxed drop-shoulder obsidian fleece with luminous crimson fox chest art.~~~'
+    echo '9004|Crimson Flame Back-Print Tee|crimson-flame-tee|t-shirts|T-Shirts|NEW DROP|5800|6800|kv-tee-tanjiro-back.jpg|S,M,L,XL|300GSM boxy heavyweight cotton jersey with full back katana flame artwork.~~~'
+    echo '9005|Shonen Blade Heavy Tee|shonen-blade-tee|t-shirts|T-Shirts|LIMITED EDITION|5400|0|kv-tee-tanjiro-float.jpg|S,M,L,XL|Drop-shoulder black street tee with textured crimson kanji chest emblem.~~~'
+    echo '9006|Heavy Mech Kanji Shell Jacket|heavy-mech-jacket|jackets|Jackets|NEW DROP|19500|22000|kv-jacket-heavy-mech.jpg|S,M,L,XL|Structured technical ripstop shell jacket with bold oversized back typography.~~~'
+    echo '9007|Obsidian Cyber Trench Shell|obsidian-cyber-trench|jackets|Jackets|LIMITED EDITION|24500|0|kv-hero-tokyo.jpg|S,M,L,XL|Storm-flap neo-Tokyo street trench coat engineered for layered outerwear styling.~~~'
+    echo '9008|Unit-13 Bomber Flight Jacket|unit-13-bomber-jacket|jackets|Jackets|NONE|18900|21500|kv-capsule-eva-kit.jpg|S,M,L,XL|Matte black nylon bomber shell with contrast burnt-orange quilted interior.~~~'
+    echo '9009|Crimson Cloud High-Top|crimson-cloud-hightop|footwear|Footwear|LIMITED EDITION|17500|19800|kv-sneaker-akatsuki.jpg|US 8,US 9,US 10,US 11|Blood-moon crimson leather overlays on obsidian matte ankle high-tops.~~~'
+    echo '9010|Cursed Duo Split High-Top|cursed-duo-hightop|footwear|Footwear|NEW DROP|18200|0|kv-sneaker-jujutsu.jpg|US 8,US 9,US 10,US 11|Split crimson & deep violet manga panels with contrast street midsole.~~~'
+    echo '9011|Speedline Manga High-Top|speedline-manga-hightop|footwear|Footwear|NONE|16800|0|kv-sneaker-manga-eyes.jpg|US 8,US 9,US 10,US 11|High-contrast monochrome manga speedline panels on vulcanized sole.~~~'
+    echo '9012|Blood Fiend High-Top|blood-fiend-hightop|footwear|Footwear|NONE|17200|0|kv-sneaker-power.jpg|US 8,US 9,US 10,US 11|Slate navy nubuck panels with distressed anime graphic quarters.~~~'
+    echo '9013|Sunflare Cloud High-Top|sunflare-cloud-hightop|footwear|Footwear|NEW DROP|17800|19500|kv-sneaker-sun.jpg|US 8,US 9,US 10,US 11|Warm amber swirl leather panels paired with cream suede toe box.~~~'
+    echo '9014|Prism Guardian Collector Pair|prism-guardian-lowtop|footwear|Footwear|LIMITED EDITION|16400|0|kv-sneaker-prism.jpg|US 8,US 9,US 10,US 11|Iridescent retro anime skate & court collector low-top sneaker pack.~~~'
+    echo '9015|Unit-13 Aviator Cap & Field Pack|unit-13-aviator-pack|accessories|Accessories|NEW DROP|6800|7800|kv-capsule-eva-kit.jpg|One Size|Shearling-lined aviator cap paired with black hardware capsule essentials.~~~'
+    echo '9016|Prism Lace & Hardware Kit|prism-collector-kit|accessories|Accessories|LIMITED EDITION|4200|0|kv-sneaker-prism.jpg|One Size|Woven collector sneaker laces, anodized metal locks, and key charm.'
+  endcapture
+
+  assign catalog_entries = raw_catalog | split: '~~~'
+  assign matched_count = 0
+-%}
+
+{%- for entry in catalog_entries -%}
+  {%- assign clean_entry = entry | strip -%}
+  {%- if clean_entry == blank -%}{%- continue -%}{%- endif -%}
+  {%- assign cols = clean_entry | split: '|' -%}
+  {%- assign item_cat = cols[3] -%}
+  {%- assign item_badge = cols[5] -%}
+  {%- if item_badge == 'NONE' -%}{%- assign item_badge = '' -%}{%- endif -%}
+
+  {%- liquid
+    assign show_item = false
+    if target_cat == 'all'
+      assign show_item = true
+    elsif target_cat == 'new-drops' or target_cat == 'latest-drops'
+      if item_badge != blank
+        assign show_item = true
+      endif
+    elsif target_cat == 'sneakers' and item_cat == 'footwear'
+      assign show_item = true
+    elsif item_cat == target_cat
+      assign show_item = true
+    endif
+  -%}
+
+  {%- if show_item -%}
+    {%- assign matched_count = matched_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if count_only -%}
+  {{- matched_count -}}
+{%- else -%}
+  {%- for entry in catalog_entries -%}
+    {%- assign clean_entry = entry | strip -%}
+    {%- if clean_entry == blank -%}{%- continue -%}{%- endif -%}
+    {%- assign cols = clean_entry | split: '|' -%}
+    {%- assign item_id = cols[0] -%}
+    {%- assign item_title = cols[1] -%}
+    {%- assign item_cat = cols[3] -%}
+    {%- assign item_type = cols[4] -%}
+    {%- assign item_badge = cols[5] -%}
+    {%- if item_badge == 'NONE' -%}{%- assign item_badge = '' -%}{%- endif -%}
+    {%- assign item_price = cols[6] | plus: 0 -%}
+    {%- assign item_compare = cols[7] | plus: 0 -%}
+    {%- assign item_img = cols[8] | asset_url -%}
+    {%- assign item_sizes = cols[9] | split: ',' -%}
+    {%- assign item_desc = cols[10] -%}
+
+    {%- liquid
+      assign show_item = false
+      if target_cat == 'all'
+        assign show_item = true
+      elsif target_cat == 'new-drops' or target_cat == 'latest-drops'
+        if item_badge != blank
+          assign show_item = true
+        endif
+      elsif target_cat == 'sneakers' and item_cat == 'footwear'
+        assign show_item = true
+      elsif item_cat == target_cat
+        assign show_item = true
+      endif
+
+      assign first_variant_id = item_id | append: '01' | plus: 0
+      assign item_index = forloop.index
+    -%}
+
+    {%- unless show_item -%}{%- continue -%}{%- endunless -%}
+
+    {%- capture variants_json -%}[
+      {%- for sz in item_sizes -%}
+        {%- assign vid = item_id | append: '0' | append: forloop.index | plus: 0 -%}
+        {"id":{{ vid }},"title":{{ sz | json }},"price":{{ item_price }},"compare_at_price":{{ item_compare }},"available":true,"featured_image":{"src":{{ item_img | json }},"alt":{{ item_title | json }}}}
+        {%- unless forloop.last %},{% endunless -%}
+      {%- endfor -%}
+    ]{%- endcapture -%}
+
+    {%- if mode == 'builder' -%}
+      <article
+        class="kv-box-card"
+        data-box-card
+        data-product-id="{{ item_id }}"
+        data-product-title="{{ item_title | escape }}"
+        data-product-url=""
+        data-product-type="{{ item_type | escape }}"
+        data-product-image="{{ item_img | escape }}"
+        data-default-variant-id="{{ first_variant_id }}"
+        data-archive-preview="true"
+      >
+        <div class="kv-box-card__media">
+          <img
+            src="{{ item_img }}"
+            alt="{{ item_title | escape }}"
+            class="kv-box-card__img"
+            width="640"
+            height="800"
+            loading="{% if item_index <= 4 %}eager{% else %}lazy{% endif %}"
+            data-card-image
+          >
+          <span class="kv-box-card__pick-badge" data-pick-badge hidden>IN BOX</span>
+        </div>
+
+        <div class="kv-box-card__body">
+          <h2 class="kv-box-card__title">
+            <span>{{ item_title | escape }}</span>
+          </h2>
+
+          <div class="kv-box-card__price-row">
+            <span class="kv-box-card__price" data-card-price>{{ item_price | money }}</span>
+            {%- if item_compare > item_price -%}
+              <s class="kv-box-card__compare" data-card-compare>{{ item_compare | money }}</s>
+            {%- else -%}
+              <s class="kv-box-card__compare" data-card-compare hidden></s>
+            {%- endif -%}
+          </div>
+
+          {%- if item_sizes.size > 1 -%}
+            <div class="kv-box-card__variant-wrap">
+              <label class="kv-box-card__variant-label" for="ArchiveBuilderVar-{{ section_id }}-{{ item_id }}">
+                SELECT SIZE
+              </label>
+              <select
+                id="ArchiveBuilderVar-{{ section_id }}-{{ item_id }}"
+                class="kv-box-card__variant-select"
+                data-variant-select
+              >
+                {%- for sz in item_sizes -%}
+                  {%- assign vid = item_id | append: '0' | append: forloop.index | plus: 0 -%}
+                  <option value="{{ vid }}" {% if forloop.first %}selected="selected"{% endif %}>
+                    {{ sz | escape }}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- else -%}
+            <div class="kv-box-card__variant-single">One Size / Ready to Ship</div>
+          {%- endif -%}
+
+          <details class="kv-archive-details">
+            <summary class="kv-card-box__details-link" style="width: 100%; cursor: pointer; list-style: none;">
+              DETAILS
+            </summary>
+            <p class="kv-archive-details__copy">{{ item_desc | escape }}</p>
+          </details>
+
+          <div class="kv-box-card__actions">
+            <button
+              type="button"
+              class="kv-box-card__select-btn"
+              data-select-toggle
+              aria-pressed="false"
+            >
+              ADD TO BOX
+            </button>
+          </div>
+        </div>
+
+        <script type="application/json" data-variants-json>
+          {{ variants_json }}
+        </script>
+      </article>
+    {%- else -%}
+      <li
+        class="grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+        {% if settings.animations_reveal_on_scroll %}
+          data-cascade
+          style="--animation-order: {{ item_index }};"
+        {% endif %}
+      >
+        <div class="card-wrapper product-card-wrapper underline-links-hover">
+          <div
+            class="card card--{{ settings.card_style }} card--media color-{{ settings.card_color_scheme }} gradient"
+            style="--ratio-percent: 125%;"
+          >
+            <div
+              class="card__inner color-{{ settings.card_color_scheme }} gradient ratio"
+              style="--ratio-percent: 125%;"
+            >
+              <div class="card__media">
+                <div class="media media--transparent media--hover-effect">
+                  <img
+                    src="{{ item_img }}"
+                    alt="{{ item_title | escape }}"
+                    class="motion-reduce"
+                    width="640"
+                    height="800"
+                    loading="{% if item_index <= 4 %}eager{% else %}lazy{% endif %}"
+                  >
+                </div>
+              </div>
+              <div class="card__content">
+                <div class="card__badge {{ settings.badge_position }} kv-badge-stack">
+                  {%- if item_badge != blank -%}
+                    <span class="badge badge--bottom-left kv-badge--new">{{ item_badge | escape }}</span>
+                  {%- endif -%}
+                  {%- if item_compare > item_price -%}
+                    <span class="badge badge--bottom-left kv-badge--sale">DROP PRICE</span>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+
+            <div class="card__content">
+              <div class="card__information">
+                <h3 class="card__heading h5">
+                  <span class="full-unstyled-link">{{ item_title | escape }}</span>
+                </h3>
+
+                <div class="card-information">
+                  <div class="price{% if item_compare > item_price %} price--on-sale{% endif %}">
+                    <div class="price__container">
+                      <div class="price__regular">
+                        <span class="price-item price-item--regular">{{ item_price | money }}</span>
+                      </div>
+                      {%- if item_compare > item_price -%}
+                        <div class="price__sale">
+                          <span><s class="price-item price-item--regular">{{ item_compare | money }}</s></span>
+                          <span class="price-item price-item--sale price-item--last">{{ item_price | money }}</span>
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+
+                  <div class="kv-card-variants">
+                    {%- for sz in item_sizes -%}
+                      <span class="kv-card-variant-chip">{{ sz | escape }}</span>
+                    {%- endfor -%}
+                  </div>
+                </div>
+              </div>
+
+              <kuroverse-card-box
+                class="kv-card-box"
+                data-product-id="{{ item_id }}"
+                data-product-title="{{ item_title | escape }}"
+                data-product-url=""
+                data-product-image="{{ item_img | escape }}"
+                data-default-variant-id="{{ first_variant_id }}"
+                data-archive-preview="true"
+              >
+                {%- if item_sizes.size > 1 -%}
+                  <label class="visually-hidden" for="ArchiveVar-{{ section_id }}-{{ item_id }}">
+                    Select size for {{ item_title | escape }}
+                  </label>
+                  <select
+                    id="ArchiveVar-{{ section_id }}-{{ item_id }}"
+                    class="kv-card-box__select"
+                    data-card-box-variant
+                  >
+                    {%- for sz in item_sizes -%}
+                      {%- assign vid = item_id | append: '0' | append: forloop.index | plus: 0 -%}
+                      <option value="{{ vid }}" {% if forloop.first %}selected="selected"{% endif %}>
+                        {{ sz | escape }}
+                      </option>
+                    {%- endfor -%}
+                  </select>
+                {%- endif -%}
+
+                <div class="kv-card-box__btn-row">
+                  <button
+                    type="button"
+                    class="kv-card-box__btn"
+                    data-card-box-add
+                    aria-pressed="false"
+                  >
+                    ADD TO BOX
+                  </button>
+                  <button
+                    type="button"
+                    class="kv-card-box__details-link"
+                    data-archive-details-toggle
+                    aria-expanded="false"
+                  >
+                    DETAILS
+                  </button>
+                </div>
+
+                <p class="kv-archive-details__copy" data-archive-details-panel hidden>
+                  {{ item_desc | escape }}
+                </p>
+
+                <script type="application/json" data-card-box-variants-json>
+                  {{ variants_json }}
+                </script>
+              </kuroverse-card-box>
+            </div>
+          </div>
+        </div>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}

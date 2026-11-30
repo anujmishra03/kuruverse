@@ -1263,6 +1263,13 @@
         "id": "sold_out_badge_color_scheme",
         "label": "t:settings_schema.badges.settings.sold_out_badge_color_scheme.label",
         "default": "scheme-3"
+      },
+      {
+        "type": "text",
+        "id": "new_badge_tag",
+        "label": "New badge product tag",
+        "default": "new",
+        "info": "Products with this tag (case-insensitive) display a NEW badge."
       }
     ]
   },
@@ -1419,7 +1426,7 @@
             "label": "t:settings_schema.cart.settings.cart_type.notification.label"
           }
         ],
-        "default": "notification",
+        "default": "drawer",
         "label": "t:settings_schema.cart.settings.cart_type.label"
       },
       {

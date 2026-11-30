@@ -1,99 +1,117 @@
-# Dawn
+# KUROVERSE — Dark Luxury Anime Streetwear Shopify Theme
 
-[![Build status](https://github.com/shopify/dawn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shopify/dawn/actions/workflows/ci.yml?query=branch%3Amain)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?color=informational)](/.github/CONTRIBUTING.md)
+> **Tagline:** *WEAR YOUR UNIVERSE.*  
+> **Philosophy:** *Not just merchandise. It's an identity.*
 
-[Getting started](#getting-started) |
-[Staying up to date with Dawn changes](#staying-up-to-date-with-dawn-changes) |
-[Developer tools](#developer-tools) |
-[Contributing](#contributing) |
-[Code of conduct](#code-of-conduct) |
-[Theme Store submission](#theme-store-submission) |
-[License](#license)
+**KUROVERSE** is a custom **Shopify Online Store 2.0** theme built directly on top of official **Shopify Dawn**. It uses native Shopify **Liquid**, **JSON templates**, **CSS3**, **vanilla JavaScript**, and the **Shopify Ajax Cart API** (with zero React, Next.js, or third-party Shopify apps).
 
-Dawn represents a HTML-first, JavaScript-only-as-needed approach to theme development. It's Shopify's first source available theme with performance, flexibility, and [Online Store 2.0 features](https://www.shopify.com/partners/blog/shopify-online-store) built-in and acts as a reference for building Shopify themes.
+---
 
-* **Web-native in its purest form:** Themes run on the [evergreen web](https://www.w3.org/2001/tag/doc/evergreen-web/). We leverage the latest web browsers to their fullest, while maintaining support for the older ones through progressive enhancement—not polyfills.
-* **Lean, fast, and reliable:** Functionality and design defaults to “no” until it meets this requirement. Code ships on quality. Themes must be built with purpose. They shouldn’t support each and every feature in Shopify.
-* **Server-rendered:** HTML must be rendered by Shopify servers using Liquid. Business logic and platform primitives such as translations and money formatting don’t belong on the client. Async and on-demand rendering of parts of the page is OK, but we do it sparingly as a progressive enhancement.
-* **Functional, not pixel-perfect:** The Web doesn’t require each page to be rendered pixel-perfect by each browser engine. Using semantic markup, progressive enhancement, and clever design, we ensure that themes remain functional regardless of the browser.
+## Key Features
 
-You can find a more detailed version of our theme code principles in the [contribution guide](https://github.com/Shopify/dawn/blob/main/.github/CONTRIBUTING.md#theme-code-principles).
+### 1. Category-Based Storefront & Zero-404 Fallbacks
+- **Desktop & Mobile Navigation** (`NEW DROPS`, `HOODIES`, `T-SHIRTS`, `JACKETS`, `FOOTWEAR`, `ACCESSORIES`, `BUILD YOUR BOX (X/3)`) implemented in `snippets/header-mega-menu.liquid`, `snippets/header-dropdown-menu.liquid`, `snippets/header-drawer.liquid`, and `sections/header.liquid`.
+- Links resolve automatically to real Shopify collections when populated (`collections['hoodies']`, `collections['footwear']`, `collections['t-shirts']`, `collections['jackets']`, `collections['accessories']`, `collections['new-drops']`), and fall back safely to category-specific Liquid templates (`/collections/all?view=<category>` via `templates/collection.*.json`) plus curated cards in `snippets/kuroverse-archive-catalog.liquid` when Admin collections are empty.
 
-## Getting started
-We recommend using Dawn as a starting point for theme development. [Learn more on Shopify.dev](https://shopify.dev/themes/getting-started/create).
+### 2. Inline `ADD TO BOX` Product Cards & Variant Handling
+- Every eligible product card renders an always-visible **`ADD TO BOX`** button (`snippets/card-box-control.liquid` inside `snippets/card-product.liquid`, or `snippets/kuroverse-archive-catalog.liquid`), paired with variant/size selection and a **`DETAILS`** link/panel.
+- Clicking **`ADD TO BOX`** saves the selected variant ID, title, selected size/option, image, and price to the centralized selection manager, updates all header counters immediately without a reload, shows a confirmation toast (`Added to your KUROVERSE Box`), and switches the button state to **`ADDED ✓`** (preventing duplicate additions).
 
-> If you're building a theme for the Shopify Theme Store, then you can use Dawn as a starting point. However, the theme that you submit needs to be [substantively different from Dawn](https://shopify.dev/themes/store/requirements#uniqueness) so that it provides added value for merchants. Learn about the [ways that you can use Dawn](https://shopify.dev/themes/tools/dawn#ways-to-use-dawn).
+### 3. Central Shared 3-Item Build Your Box System
+- Managed across all pages via `window.KuroverseBoxStore` (`assets/kuroverse-box-store.js`) using `localStorage` (`kuroverse_box_draft_v1` and `kuroverse_saved_boxes_v1`).
+- Enforces **exactly 3 products**: attempting a 4th item blocks selection and displays `"YOUR BOX IS FULL — REMOVE AN ITEM TO ADD ANOTHER."`.
+- **Slide-out Box & Billing Drawer** (`snippets/kuroverse-box-drawer.liquid`): accessible from any page with live subtotal, compare-at savings, Save for Later, and Clear controls.
+- **Redesigned `YOUR KUROVERSE BOX` Visual Stage** (`sections/build-your-box.liquid`, `assets/build-your-box.js`, `assets/build-your-box.css`): displays all 3 selected product images side by side with names, selected sizes, prices, visible **`REMOVE`** buttons, progress counter (`0/3 SELECTED` → `3/3 SELECTED` / `YOUR BOX IS READY.`), billing breakdown, and **`ADD COMPLETE BOX TO CART`**.
 
-Please note that the main branch may include code for features not yet released. The "stable" version of Dawn is available in the theme store.
+### 4. One-Click Bundled Add-to-Cart & Grouped Cart Display
+- Submitting a completed 3-piece box sends **one** `POST /cart/add.js` request containing all 3 selected Shopify variant IDs tagged with matching line-item properties:
+  - `_box_id` (`KVBOX-...`)
+  - `_box_name` (`KUROVERSE CUSTOM BOX`)
+  - `_box_position` (`1`, `2`, `3`)
+  - `_box_size` (`3 ITEMS`)
+- Both **Dawn Cart Drawer** (`snippets/cart-drawer.liquid`) and **`/cart`** (`sections/main-cart-items.liquid`) visually group the 3 items under one **`KUROVERSE CUSTOM BOX`** header (`snippets/cart-box-header.liquid`), display **`PICK 01 / 02 / 03`** badges (`snippets/cart-drawer-item.liquid`, `snippets/cart-page-item.liquid`), keep regular non-box products separate, and provide an atomic **`REMOVE BOX`** button (`assets/kuroverse-cart-box.js`, one `POST /cart/update.js` call).
+- *(If archive fallback preview items are selected while Shopify Admin has 0 published products, `resolveCheckoutVariants()` attempts live lookup via `/products.json` and prompts to publish products in Shopify Admin rather than simulating a fake cart.)*
 
-## Staying up to date with Dawn changes
+### 5. Editorial Storefront & 3D Motion System
+- **Color Palette** (`config/settings_data.json`, `assets/kuroverse.css`): `#101010` primary dark ground, `#181818` surface, `#202020` card surface, `#F5F3EF` warm white text, `#A4A4A4` muted text, `#B51F2B` accent crimson, `#333333` borders.
+- **Typography**: `oswald_n7` condensed display headings + `dm_sans_n4` body text.
+- **Custom Sections & 3D Effects**: `kuro-hero.liquid`, `kuro-brand-intro.liquid`, `kuro-category-grid.liquid`, `kuro-3d-showcase.liquid`, `kuro-box-campaign.liquid`, `kuro-brand-story.liquid`, powered by `assets/kuroverse-3d.css`, `assets/kuroverse-3d.js`, and curated media assets (`kv-*.jpg`, `kv-anime-motion-bg.gif`, `kv-anime-aura-ring.gif`).
 
-Say you're building a new theme off Dawn but you still want to be able to pull in the latest changes, you can add a remote `upstream` pointing to this Dawn repository.
+---
 
-1. Navigate to your local theme folder.
-2. Verify the list of remotes and validate that you have both an `origin` and `upstream`:
-```sh
-git remote -v
+## Project Structure (Key Custom & Modified Files)
+
+```text
+assets/
+  kuroverse.css                  # Design tokens, header, cards, drawer & cart box styles
+  kuroverse-sections.css         # Homepage & editorial section styles
+  kuroverse-3d.css / .js         # 3D kinetic typography & tilt card interactions
+  kuroverse-box-store.js         # Central box state, localStorage, drawer & variant sync
+  kuroverse-cart-box.js          # Atomic <cart-remove-box> grouped box deletion
+  build-your-box.css / .js       # 3-slot Build Your Box visual stage & catalog controller
+sections/
+  header.liquid                  # Responsive sticky header + mobile BOX (X/3) indicator
+  main-collection-banner.liquid  # Category banners, artwork fallbacks & live box counter
+  main-collection-product-grid.liquid
+  main-cart-items.liquid         # Grouped custom box rendering on /cart
+  build-your-box.liquid          # Build Your Box workspace section
+  kuro-*.liquid                  # Hero, intro, category grid, 3D showcase, campaign, story
+snippets/
+  header-mega-menu.liquid        # Desktop category navbar & live box count
+  header-drawer.liquid           # Mobile category drawer & live box CTA
+  card-product.liquid            # Product card + NEW DROP / LIMITED EDITION badges
+  card-box-control.liquid        # Inline ADD TO BOX / ADDED ✓ card control
+  kuroverse-archive-catalog.liquid
+  kuroverse-box-drawer.liquid    # Floating trigger, toast & slide-out Box/Billing drawer
+  cart-box-header.liquid         # Grouped box header + combined total + REMOVE BOX
+  cart-drawer.liquid / cart-drawer-item.liquid / cart-page-item.liquid
+templates/
+  index.json, collection.json, collection.*.json, page.build-your-box.json, cart.json, product.json
 ```
-3. If you don't see an `upstream`, you can add one that points to Shopify's Dawn repository:
-```sh
-git remote add upstream https://github.com/Shopify/dawn.git
+
+---
+
+## Shopify Admin Setup
+
+To enable full live Shopify Cart & Checkout across every category:
+1. **Publish Products** in **Shopify Admin → Products** (Status: `Active`, Sales Channel: `Online Store`).
+2. **Create Collections** in **Shopify Admin → Products → Collections** with handles:
+   - `new-drops`
+   - `hoodies`
+   - `t-shirts`
+   - `jackets`
+   - `footwear`
+   - `accessories`
+3. *(Optional)* Create a Page **`Build Your Box`** (handle `build-your-box`) using template **`page.build-your-box`**.
+4. *(Optional)* Tag products with `new` / `new-drop` for **`NEW DROP`** badges or `limited` / `limited-edition` for **`LIMITED EDITION`** badges.
+
+---
+
+## Development & CLI Deployment
+
+### Run Local Dev Preview
+```powershell
+shopify theme dev --store hmxcqn-4s.myshopify.com
 ```
-4. Pull in the latest Dawn changes into your repository:
-```sh
-git fetch upstream
-git pull upstream main
-```
 
-## Developer tools
-
-There are a number of really useful tools that the Shopify Themes team uses during development. Dawn is already set up to work with these tools.
-
-### Shopify CLI
-
-[Shopify CLI](https://github.com/Shopify/shopify-cli) helps you build Shopify themes faster and is used to automate and enhance your local development workflow. It comes bundled with a suite of commands for developing Shopify themes—everything from working with themes on a Shopify store (e.g. creating, publishing, deleting themes) or launching a development server for local theme development.
-
-You can follow this [quick start guide for theme developers](https://shopify.dev/docs/themes/tools/cli) to get started.
-
-### Theme Check
-
-We recommend using [Theme Check](https://github.com/shopify/theme-check) as a way to validate and lint your Shopify themes.
-
-We've added Theme Check to Dawn's [list of VS Code extensions](/.vscode/extensions.json) so if you're using Visual Studio Code as your code editor of choice, you'll be prompted to install the [Theme Check VS Code](https://marketplace.visualstudio.com/items?itemName=Shopify.theme-check-vscode) extension upon opening VS Code after you've forked and cloned Dawn.
-
-You can also run it from a terminal with the following Shopify CLI command:
-
-```bash
+### Lint Theme Code (`0 errors`)
+```powershell
 shopify theme check
 ```
 
-### Continuous Integration
+### Upload as Unpublished Theme
+```powershell
+shopify theme push --store hmxcqn-4s.myshopify.com --unpublished --theme KUROVERSE
+```
 
-Dawn uses [GitHub Actions](https://github.com/features/actions) to maintain the quality of the theme. [This is a starting point](https://github.com/Shopify/dawn/blob/main/.github/workflows/ci.yml) and what we suggest to use in order to ensure you're building better themes. Feel free to build off of it!
+### Live Store Theme Details
+- **Store:** `hmxcqn-4s.myshopify.com`
+- **Uploaded Theme:** `KUROVERSE` (`#200219426999`, role: `unpublished`)
+- **Preview URL:** `https://hmxcqn-4s.myshopify.com?preview_theme_id=200219426999`
+- **Theme Editor:** `https://hmxcqn-4s.myshopify.com/admin/themes/200219426999/editor`
 
-#### Shopify/lighthouse-ci-action
-
-We love fast websites! Which is why we created [Shopify/lighthouse-ci-action](https://github.com/Shopify/lighthouse-ci-action). This runs a series of [Google Lighthouse](https://developers.google.com/web/tools/lighthouse) audits for the home, product and collections pages on a store to ensure code that gets added doesn't degrade storefront performance over time.
-
-#### Shopify/theme-check-action
-
-Dawn runs [Theme Check](#Theme-Check) on every commit via [Shopify/theme-check-action](https://github.com/Shopify/theme-check-action).
-
-## Contributing
-
-Want to make commerce better for everyone by contributing to Dawn? We'd love your help! Please read our [contributing guide](https://github.com/Shopify/dawn/blob/main/.github/CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build for Dawn.
-
-## Code of conduct
-
-All developers who wish to contribute through code or issues, please first read our [Code of Conduct](https://github.com/Shopify/dawn/blob/main/.github/CODE_OF_CONDUCT.md).
-
-## Theme Store submission
-
-The [Shopify Theme Store](https://themes.shopify.com/) is the place where Shopify merchants find the themes that they'll use to showcase and support their business. As a theme partner, you can create themes for the Shopify Theme Store and reach an international audience of an ever-growing number of entrepreneurs.
-
-Ensure that you follow the list of [theme store requirements](https://shopify.dev/themes/store/requirements) if you're interested in becoming a [Shopify Theme Partner](https://themes.shopify.com/services/themes/guidelines) and building themes for the Shopify platform.
+---
 
 ## License
 
-Copyright (c) 2021-present Shopify Inc. See [LICENSE](/LICENSE.md) for further details.
+Built on [Shopify Dawn](https://github.com/Shopify/dawn). See [LICENSE.md](file:///d:/KUROVERSE/LICENSE.md) for upstream license details.

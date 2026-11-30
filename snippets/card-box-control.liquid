@@ -1,0 +1,67 @@
+{% doc %}
+  Renders an inline Add to My Box control (with variant selector and Product Details link) on product cards.
+
+  @param {product} card_product - Shopify product object.
+  @param {string} [section_id] - Section ID for unique element IDs.
+{% enddoc %}
+
+{%- if card_product != blank -%}
+  {%- assign default_variant = card_product.selected_or_first_available_variant -%}
+  {%- assign card_img = default_variant.featured_image | default: card_product.featured_image -%}
+  <kuroverse-card-box
+    class="kv-card-box"
+    data-product-id="{{ card_product.id }}"
+    data-product-title="{{ card_product.title | escape }}"
+    data-product-url="{{ card_product.url }}"
+    data-product-image="{% if card_img %}{{ card_img | image_url: width: 500 }}{% endif %}"
+    data-default-variant-id="{{ default_variant.id }}"
+  >
+    {%- if card_product.has_only_default_variant == false -%}
+      <label class="visually-hidden" for="CardBoxVar-{{ section_id }}-{{ card_product.id }}">
+        Select option for {{ card_product.title | escape }} box
+      </label>
+      <select
+        id="CardBoxVar-{{ section_id }}-{{ card_product.id }}"
+        class="kv-card-box__select"
+        data-card-box-variant
+      >
+        {%- for variant in card_product.variants -%}
+          <option
+            value="{{ variant.id }}"
+            {% if variant.id == default_variant.id %}selected="selected"{% endif %}
+            {% unless variant.available %}disabled="disabled"{% endunless %}
+          >
+            {{ variant.title | escape }}{% unless variant.available %} (Sold out){% endunless %}
+          </option>
+        {%- endfor -%}
+      </select>
+    {%- endif -%}
+
+    <div class="kv-card-box__btn-row">
+      <button
+        type="button"
+        class="kv-card-box__btn"
+        data-card-box-add
+        aria-pressed="false"
+        {% unless default_variant.available %}disabled{% endunless %}
+      >
+        {%- if default_variant.available -%}
+          ADD TO BOX
+        {%- else -%}
+          SOLD OUT
+        {%- endif -%}
+      </button>
+      <a
+        href="{{ card_product.url }}"
+        class="kv-card-box__details-link"
+        aria-label="View details for {{ card_product.title | escape }}"
+      >
+        DETAILS
+      </a>
+    </div>
+
+    <script type="application/json" data-card-box-variants-json>
+      {{ card_product.variants | json }}
+    </script>
+  </kuroverse-card-box>
+{%- endif -%}

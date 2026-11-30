@@ -446,8 +446,16 @@ class MenuDrawer extends HTMLElement {
       summary.addEventListener('click', this.onSummaryClick.bind(this))
     );
     this.querySelectorAll(
-      'button:not(.localization-selector):not(.country-selector__close-button):not(.country-filter__reset-button)'
+      'button:not(.localization-selector):not(.country-selector__close-button):not(.country-filter__reset-button):not(.kv-mobile-drawer-close)'
     ).forEach((button) => button.addEventListener('click', this.onCloseButtonClick.bind(this)));
+
+    const drawerCloseBtn = this.querySelector('.kv-mobile-drawer-close');
+    if (drawerCloseBtn) {
+      drawerCloseBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        this.closeMenuDrawer(event, this.mainDetailsToggle.querySelector('summary'));
+      });
+    }
   }
 
   onKeyUp(event) {

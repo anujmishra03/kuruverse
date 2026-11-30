@@ -36,6 +36,35 @@ class HeaderMenu extends DetailsDisclosure {
   constructor() {
     super();
     this.header = document.querySelector('.header-wrapper');
+    this.closeTimer = null;
+
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      this.addEventListener('mouseenter', this.onMouseEnter.bind(this));
+      this.addEventListener('mouseleave', this.onMouseLeave.bind(this));
+    }
+  }
+
+  onMouseEnter() {
+    if (this.closeTimer) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = null;
+    }
+    document.querySelectorAll('header-menu details[open]').forEach((openDetails) => {
+      if (openDetails !== this.mainDetailsToggle) {
+        openDetails.removeAttribute('open');
+        openDetails.querySelector('summary')?.setAttribute('aria-expanded', 'false');
+      }
+    });
+    this.mainDetailsToggle.setAttribute('open', '');
+    this.mainDetailsToggle.querySelector('summary')?.setAttribute('aria-expanded', 'true');
+  }
+
+  onMouseLeave() {
+    this.closeTimer = setTimeout(() => {
+      if (!this.matches(':hover') && !this.contains(document.activeElement)) {
+        this.close();
+      }
+    }, 120);
   }
 
   onToggle() {

@@ -1,0 +1,275 @@
+{{ 'kuroverse-sections.css' | asset_url | stylesheet_tag }}
+{{ 'kuroverse-3d.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #KuroHero-{{ section.id }} .kv-hero__scrim {
+    opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+  }
+{%- endstyle -%}
+
+<section id="KuroHero-{{ section.id }}" class="kv-hero color-{{ section.settings.color_scheme }}">
+  <div class="kv-hero__media">
+    {%- if section.settings.image != blank -%}
+      {%- assign hero_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio -%}
+      {{
+        section.settings.image
+        | image_url: width: 2400
+        | image_tag:
+          class: 'kv-hero__img kv-hero__img--desktop',
+          widths: '750, 1100, 1500, 2000, 2400',
+          sizes: '100vw',
+          width: section.settings.image.width,
+          height: hero_height,
+          fetchpriority: 'high',
+          alt: section.settings.image.alt | default: section.settings.heading | escape
+      }}
+      {%- assign mobile_img = section.settings.mobile_image | default: section.settings.image -%}
+      {%- assign mobile_height = mobile_img.width | divided_by: mobile_img.aspect_ratio -%}
+      {{
+        mobile_img
+        | image_url: width: 1200
+        | image_tag:
+          class: 'kv-hero__img kv-hero__img--mobile',
+          widths: '375, 550, 750, 1100',
+          sizes: '100vw',
+          width: mobile_img.width,
+          height: mobile_height,
+          fetchpriority: 'high',
+          alt: mobile_img.alt | default: section.settings.heading | escape
+      }}
+    {%- else -%}
+      <img
+        src="{{ 'kv-hero-tokyo.jpg' | asset_url }}"
+        alt="{{ section.settings.heading | escape }}"
+        width="1408"
+        height="768"
+        class="kv-hero__img"
+        loading="eager"
+        fetchpriority="high"
+      >
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.enable_anime_gif_bg -%}
+    <div class="kv-anime-gif-bg" aria-hidden="true">
+      <img
+        src="{{ 'kv-anime-motion-bg.gif' | asset_url }}"
+        alt=""
+        width="240"
+        height="135"
+        loading="eager"
+      >
+    </div>
+  {%- endif -%}
+
+  <div class="kv-hero__scrim" aria-hidden="true"></div>
+
+  <div class="kv-hero__inner page-width">
+    <div class="kv-hero__grid">
+      <div class="kv-hero__content kv-3d-stage">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="kv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        <h1 class="kv-hero__title kv-3d-text kv-3d-text--hero">
+          {{ section.settings.heading | newline_to_br }}
+        </h1>
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="kv-hero__subtitle">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+
+        <div class="kv-hero__actions">
+          {%- if section.settings.primary_cta_label != blank -%}
+            <a
+              href="{{ section.settings.primary_cta_link | default: routes.all_products_collection_url }}"
+              class="button button--primary"
+            >
+              {{ section.settings.primary_cta_label | escape }}
+            </a>
+          {%- endif -%}
+          {%- if section.settings.secondary_cta_label != blank -%}
+            {%- assign hero_box_url = routes.all_products_collection_url | append: '?view=build-your-box' -%}
+            {%- if pages['build-your-box'] != blank -%}
+              {%- assign hero_box_url = pages['build-your-box'].url -%}
+            {%- elsif section.settings.secondary_cta_link != blank -%}
+              {%- assign hero_box_url = section.settings.secondary_cta_link -%}
+            {%- endif -%}
+            <a
+              href="{{ hero_box_url }}"
+              class="button button--secondary"
+            >
+              {{ section.settings.secondary_cta_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+
+        <div class="kv-hero__meta-bar">
+          <span>WEAR YOUR UNIVERSE.</span>
+          <span>ANIME STREETWEAR ARCHIVE</span>
+          <span>CUSTOM 3-PIECE BOXES</span>
+        </div>
+      </div>
+
+      {%- if section.settings.show_popup_cards -%}
+        {%- assign hero_sneakers_url = collections['sneakers'].url | default: routes.all_products_collection_url -%}
+        {%- assign hero_hoodies_url = collections['hoodies'].url | default: routes.all_products_collection_url -%}
+        {%- assign hero_tshirts_url = collections['t-shirts'].url | default: routes.all_products_collection_url -%}
+        <div class="kv-hero__popups" aria-label="Featured drop previews">
+          <a href="{{ hero_sneakers_url }}" class="kv-hero-popup" data-kv-tilt>
+            <div class="kv-hero-popup__media">
+              <img
+                src="{{ 'kv-anime-aura-ring.gif' | asset_url }}"
+                alt=""
+                width="160"
+                height="160"
+                class="kv-hero-popup__aura"
+                aria-hidden="true"
+              >
+              <img
+                src="{{ 'kv-sneaker-akatsuki.jpg' | asset_url }}"
+                alt="Crimson Cloud High-Top Sneakers"
+                width="564"
+                height="721"
+                class="kv-hero-popup__img"
+              >
+            </div>
+            <div>
+              <span class="kv-hero-popup__tag">01 // FOOTWEAR DROP</span>
+              <h2 class="kv-hero-popup__title">CRIMSON CLOUD HIGH-TOP</h2>
+              <span class="kv-hero-popup__meta">Interactive 3D Archive &rarr;</span>
+            </div>
+          </a>
+
+          <a href="{{ hero_hoodies_url }}" class="kv-hero-popup" data-kv-tilt>
+            <div class="kv-hero-popup__media">
+              <img
+                src="{{ 'kv-hoodie-crimson-fox.jpg' | asset_url }}"
+                alt="Crimson Kitsune Heavy Hoodie"
+                width="991"
+                height="730"
+                class="kv-hero-popup__img"
+              >
+            </div>
+            <div>
+              <span class="kv-hero-popup__tag">02 // HOODIES</span>
+              <h2 class="kv-hero-popup__title">KITSUNE FLEECE</h2>
+            </div>
+          </a>
+
+          <a href="{{ hero_tshirts_url }}" class="kv-hero-popup" data-kv-tilt>
+            <div class="kv-hero-popup__media">
+              <img
+                src="{{ 'kv-tee-tanjiro-float.jpg' | asset_url }}"
+                alt="Shonen Blade Heavyweight Tee"
+                width="808"
+                height="724"
+                class="kv-hero-popup__img"
+              >
+            </div>
+            <div>
+              <span class="kv-hero-popup__tag">03 // TEES</span>
+              <h2 class="kv-hero-popup__title">BLADE HEAVY TEE</h2>
+            </div>
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "KUROVERSE Hero Campaign",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop campaign image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile campaign image (optional)"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 85,
+      "label": "Dark overlay intensity"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_anime_gif_bg",
+      "default": true,
+      "label": "Enable anime motion GIF backdrop"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_popup_cards",
+      "default": true,
+      "label": "Show 3D floating drop pop-up cards"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "SEASON 01 // WEAR YOUR UNIVERSE",
+      "label": "Eyebrow label"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "default": "YOUR STYLE.\nYOUR UNIVERSE.",
+      "label": "Headline"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "default": "Anime-inspired streetwear. Designed for those who refuse to blend in.",
+      "label": "Supporting text"
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_label",
+      "default": "EXPLORE COLLECTION",
+      "label": "Primary CTA label"
+    },
+    {
+      "type": "url",
+      "id": "primary_cta_link",
+      "label": "Primary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_label",
+      "default": "BUILD YOUR BOX",
+      "label": "Secondary CTA label"
+    },
+    {
+      "type": "url",
+      "id": "secondary_cta_link",
+      "label": "Secondary CTA link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "KUROVERSE Hero Campaign"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,47 @@
+{% doc %}
+  Renders the grouped header row for a KUROVERSE Custom Box in the cart drawer or cart page.
+
+  @param {string} box_id - Unique _box_id property value.
+  @param {string} box_name - Display name for the custom box.
+  @param {number} box_item_count - Number of line items currently remaining in this box.
+  @param {number} box_total_price - Combined final line price of items in this box (cents).
+  @param {string} box_keys - Comma-separated line item keys belonging to this box.
+  @param {number} colspan - Number of table columns to span.
+{% enddoc %}
+
+<tr class="cart-box-group__header-row" data-box-id="{{ box_id | escape }}">
+  <td colspan="{{ colspan | default: 4 }}">
+    <div class="cart-box-group__header">
+      <div class="cart-box-group__meta">
+        <div class="cart-box-group__title-wrap">
+          <span class="cart-box-group__badge">{{ box_name | default: 'KUROVERSE CUSTOM BOX' | escape }}</span>
+          <span class="cart-box-group__id">#{{ box_id | slice: -4, 4 | escape }}</span>
+        </div>
+        {%- if box_item_count < 3 -%}
+          <span class="cart-box-group__status cart-box-group__status--incomplete">
+            INCOMPLETE BOX &mdash; {{ box_item_count }} OF 3 PIECES REMAINING
+          </span>
+        {%- else -%}
+          <span class="cart-box-group__status">
+            3 OF 3 PIECES &bull; CURATED BUNDLE
+          </span>
+        {%- endif -%}
+      </div>
+
+      <div class="cart-box-group__actions">
+        <span class="cart-box-group__subtotal">
+          BOX SUBTOTAL: {{ box_total_price | money }}
+        </span>
+        <cart-remove-box data-line-keys="{{ box_keys | escape }}">
+          <button
+            type="button"
+            class="cart-box-group__remove-btn"
+            aria-label="Remove entire {{ box_name | default: 'KUROVERSE CUSTOM BOX' | escape }} from cart"
+          >
+            REMOVE BOX
+          </button>
+        </cart-remove-box>
+      </div>
+    </div>
+  </td>
+</tr>

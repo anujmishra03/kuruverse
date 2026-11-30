@@ -1,19 +1,66 @@
 {% doc %}
-  Renders the header drawer menu.
+  Renders the KUROVERSE mobile navigation drawer with direct category links and live Build Your Box counter.
 
-  @param {boolean} [show_country_selector] - Whether to show the country selector. Defaults to `false`.
-  @param {boolean} [show_language_selector] - Whether to show the language selector. Defaults to `false`.
-  @param {boolean} [show_social_links] - Whether to show links for configured social accounts. Defaults to `false`.
-
-  @param {object} [section] - The current header section context, supplied implicitly when rendered from that section and used for menu settings.
-
-  @example
-  {% render 'header-drawer',
-    show_country_selector: true,
-    show_language_selector: true,
-    show_social_links: true
-  %}
+  @param {boolean} [show_country_selector] - Whether to show the country selector.
+  @param {boolean} [show_language_selector] - Whether to show the language selector.
+  @param {boolean} [show_social_links] - Whether to show social links.
+  @param {object} [section] - The current header section context.
 {% enddoc %}
+
+{%- liquid
+  assign box_fallback_url = routes.all_products_collection_url | append: '?view=build-your-box'
+  if pages['build-your-box'] != blank
+    assign box_url = pages['build-your-box'].url
+  elsif section.settings.build_your_box_url != blank
+    assign box_url = section.settings.build_your_box_url
+  else
+    assign box_url = box_fallback_url
+  endif
+
+  assign new_drops_url = routes.all_products_collection_url | append: '?view=new-drops'
+  if collections['new-drops'] != blank and collections['new-drops'].all_products_count > 0
+    assign new_drops_url = collections['new-drops'].url
+  elsif collections['latest-drops'] != blank and collections['latest-drops'].all_products_count > 0
+    assign new_drops_url = collections['latest-drops'].url
+  endif
+
+  assign hoodies_url = routes.all_products_collection_url | append: '?view=hoodies'
+  if collections['hoodies'] != blank and collections['hoodies'].all_products_count > 0
+    assign hoodies_url = collections['hoodies'].url
+  endif
+
+  assign tshirts_url = routes.all_products_collection_url | append: '?view=t-shirts'
+  if collections['t-shirts'] != blank and collections['t-shirts'].all_products_count > 0
+    assign tshirts_url = collections['t-shirts'].url
+  endif
+
+  assign jackets_url = routes.all_products_collection_url | append: '?view=jackets'
+  if collections['jackets'] != blank and collections['jackets'].all_products_count > 0
+    assign jackets_url = collections['jackets'].url
+  endif
+
+  assign footwear_url = routes.all_products_collection_url | append: '?view=footwear'
+  if collections['footwear'] != blank and collections['footwear'].all_products_count > 0
+    assign footwear_url = collections['footwear'].url
+  elsif collections['sneakers'] != blank and collections['sneakers'].all_products_count > 0
+    assign footwear_url = collections['sneakers'].url
+  endif
+
+  assign accessories_url = routes.all_products_collection_url | append: '?view=accessories'
+  if collections['accessories'] != blank and collections['accessories'].all_products_count > 0
+    assign accessories_url = collections['accessories'].url
+  endif
+
+  assign active_handle = template.suffix | default: collection.handle | default: ''
+  if collection.handle != blank and collection.handle != 'all'
+    assign active_handle = collection.handle
+  endif
+
+  assign use_custom_menu = false
+  if section.settings.use_kuroverse_default_nav == false and section.settings.menu != blank and section.settings.menu.links.size > 0
+    assign use_custom_menu = true
+  endif
+-%}
 
 <header-drawer data-breakpoint="{% if section.settings.menu_type_desktop == 'drawer' %}desktop{% else %}tablet{% endif %}">
   <details id="Details-menu-drawer-container" class="menu-drawer-container">
@@ -28,41 +75,67 @@
     </summary>
     <div id="menu-drawer" class="gradient menu-drawer motion-reduce color-{{ section.settings.menu_color_scheme }}">
       <div class="menu-drawer__inner-container">
+        <div class="kv-mobile-drawer-header">
+          <span class="kv-wordmark">
+            <span class="kv-wordmark__mark" aria-hidden="true"></span>
+            <span>{{ shop.name | default: 'KUROVERSE' | escape }}</span>
+          </span>
+          <button
+            type="button"
+            class="kv-mobile-drawer-close focus-inset"
+            aria-label="{{ 'accessibility.close' | t }}"
+          >
+            <span class="svg-wrapper">
+              {{- 'icon-close.svg' | inline_asset_content -}}
+            </span>
+          </button>
+        </div>
+
+        <a href="{{ box_url }}" class="kv-mobile-box-cta focus-inset" data-header-box-link>
+          <div>
+            <span class="kv-mobile-box-cta__label">BUILD YOUR BOX (<span data-header-box-count>0</span>/3)</span>
+            <span class="kv-mobile-box-cta__sub">Three picks from any category. One universe.</span>
+          </div>
+          <span class="svg-wrapper">
+            {{- 'icon-arrow.svg' | inline_asset_content -}}
+          </span>
+        </a>
+
         <div class="menu-drawer__navigation-container">
-          <nav class="menu-drawer__navigation">
+          <nav class="menu-drawer__navigation" aria-label="Mobile navigation">
             <ul class="menu-drawer__menu has-submenu list-menu" role="list">
-              {%- for link in section.settings.menu.links -%}
-                <li>
-                  {%- if link.links != blank -%}
-                    <details id="Details-menu-drawer-menu-item-{{ forloop.index }}">
-                      <summary
-                        id="HeaderDrawer-{{ link.handle }}"
-                        class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.child_active %} menu-drawer__menu-item--active{% endif %}"
-                      >
-                        {{ link.title | escape }}
-                        <span class="svg-wrapper">
-                          {{- 'icon-arrow.svg' | inline_asset_content -}}
-                        </span>
-                        <span class="svg-wrapper">
-                          {{- 'icon-caret.svg' | inline_asset_content -}}
-                        </span>
-                      </summary>
-                      <div
-                        id="link-{{ link.handle | escape }}"
-                        class="menu-drawer__submenu has-submenu gradient motion-reduce"
-                        tabindex="-1"
-                      >
-                        <div class="menu-drawer__inner-submenu">
-                          <button class="menu-drawer__close-button link link--text focus-inset" aria-expanded="true">
-                            <span class="svg-wrapper">
-                              {{- 'icon-arrow.svg' | inline_asset_content -}}
-                            </span>
-                            {{ link.title | escape }}
-                          </button>
-                          <ul class="menu-drawer__menu list-menu" role="list" tabindex="-1">
-                            {%- for childlink in link.links -%}
-                              <li>
-                                {%- if childlink.links == blank -%}
+              {%- if use_custom_menu -%}
+                {%- for link in section.settings.menu.links -%}
+                  <li>
+                    {%- if link.links != blank -%}
+                      <details id="Details-menu-drawer-menu-item-{{ forloop.index }}">
+                        <summary
+                          id="HeaderDrawer-{{ link.handle }}"
+                          class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.child_active %} menu-drawer__menu-item--active{% endif %}"
+                        >
+                          {{ link.title | escape }}
+                          <span class="svg-wrapper">
+                            {{- 'icon-arrow.svg' | inline_asset_content -}}
+                          </span>
+                          <span class="svg-wrapper">
+                            {{- 'icon-caret.svg' | inline_asset_content -}}
+                          </span>
+                        </summary>
+                        <div
+                          id="link-{{ link.handle | escape }}"
+                          class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                          tabindex="-1"
+                        >
+                          <div class="menu-drawer__inner-submenu">
+                            <button class="menu-drawer__close-button link link--text focus-inset" aria-expanded="true" type="button">
+                              <span class="svg-wrapper">
+                                {{- 'icon-arrow.svg' | inline_asset_content -}}
+                              </span>
+                              {{ link.title | escape }}
+                            </button>
+                            <ul class="menu-drawer__menu list-menu" role="list" tabindex="-1">
+                              {%- for childlink in link.links -%}
+                                <li>
                                   <a
                                     id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
                                     href="{{ childlink.url }}"
@@ -73,78 +146,105 @@
                                   >
                                     {{ childlink.title | escape }}
                                   </a>
-                                {%- else -%}
-                                  <details id="Details-menu-drawer-{{ link.handle }}-{{ childlink.handle }}">
-                                    <summary
-                                      id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
-                                      class="menu-drawer__menu-item link link--text list-menu__item focus-inset"
-                                    >
-                                      {{ childlink.title | escape }}
-                                      <span class="svg-wrapper">
-                                        {{- 'icon-arrow.svg' | inline_asset_content -}}
-                                      </span>
-                                      <span class="svg-wrapper">
-                                        {{- 'icon-caret.svg' | inline_asset_content -}}
-                                      </span>
-                                    </summary>
-                                    <div
-                                      id="childlink-{{ childlink.handle | escape }}"
-                                      class="menu-drawer__submenu has-submenu gradient motion-reduce"
-                                    >
-                                      <button
-                                        class="menu-drawer__close-button link link--text focus-inset"
-                                        aria-expanded="true"
-                                      >
-                                        <span class="svg-wrapper">
-                                          {{- 'icon-arrow.svg' | inline_asset_content -}}
-                                        </span>
-                                        {{ childlink.title | escape }}
-                                      </button>
-                                      <ul
-                                        class="menu-drawer__menu list-menu"
-                                        role="list"
-                                        tabindex="-1"
-                                      >
-                                        {%- for grandchildlink in childlink.links -%}
-                                          <li>
-                                            <a
-                                              id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
-                                              href="{{ grandchildlink.url }}"
-                                              class="menu-drawer__menu-item link link--text list-menu__item focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
-                                              {% if grandchildlink.current %}
-                                                aria-current="page"
-                                              {% endif %}
-                                            >
-                                              {{ grandchildlink.title | escape }}
-                                            </a>
-                                          </li>
-                                        {%- endfor -%}
-                                      </ul>
-                                    </div>
-                                  </details>
-                                {%- endif -%}
-                              </li>
-                            {%- endfor -%}
-                          </ul>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          </div>
                         </div>
-                      </div>
-                    </details>
-                  {%- else -%}
-                    <a
-                      id="HeaderDrawer-{{ link.handle }}"
-                      href="{{ link.url }}"
-                      class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}"
-                      {% if link.current %}
-                        aria-current="page"
-                      {% endif %}
-                    >
-                      {{ link.title | escape }}
-                    </a>
-                  {%- endif -%}
+                      </details>
+                    {%- else -%}
+                      <a
+                        id="HeaderDrawer-{{ link.handle }}"
+                        href="{{ link.url }}"
+                        class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}"
+                        {% if link.current %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        {{ link.title | escape }}
+                      </a>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              {%- else -%}
+                <li>
+                  <a
+                    id="HeaderDrawer-new-drops"
+                    href="{{ new_drops_url }}"
+                    class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if active_handle == 'new-drops' or active_handle == 'latest-drops' %} menu-drawer__menu-item--active{% endif %}"
+                  >
+                    NEW DROPS
+                  </a>
                 </li>
-              {%- endfor -%}
+                <li>
+                  <a
+                    id="HeaderDrawer-hoodies"
+                    href="{{ hoodies_url }}"
+                    class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if active_handle == 'hoodies' %} menu-drawer__menu-item--active{% endif %}"
+                  >
+                    HOODIES
+                  </a>
+                </li>
+                <li>
+                  <a
+                    id="HeaderDrawer-t-shirts"
+                    href="{{ tshirts_url }}"
+                    class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if active_handle == 't-shirts' %} menu-drawer__menu-item--active{% endif %}"
+                  >
+                    T-SHIRTS
+                  </a>
+                </li>
+                <li>
+                  <a
+                    id="HeaderDrawer-jackets"
+                    href="{{ jackets_url }}"
+                    class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if active_handle == 'jackets' %} menu-drawer__menu-item--active{% endif %}"
+                  >
+                    JACKETS
+                  </a>
+                </li>
+                <li>
+                  <a
+                    id="HeaderDrawer-footwear"
+                    href="{{ footwear_url }}"
+                    class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if active_handle == 'footwear' or active_handle == 'sneakers' %} menu-drawer__menu-item--active{% endif %}"
+                  >
+                    FOOTWEAR
+                  </a>
+                </li>
+                <li>
+                  <a
+                    id="HeaderDrawer-accessories"
+                    href="{{ accessories_url }}"
+                    class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if active_handle == 'accessories' %} menu-drawer__menu-item--active{% endif %}"
+                  >
+                    ACCESSORIES
+                  </a>
+                </li>
+                <li>
+                  <a
+                    id="HeaderDrawer-all-products"
+                    href="{{ routes.all_products_collection_url }}"
+                    class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if active_handle == 'all' %} menu-drawer__menu-item--active{% endif %}"
+                  >
+                    ALL PRODUCTS
+                  </a>
+                </li>
+              {%- endif -%}
             </ul>
           </nav>
+
+          <div class="kv-mobile-utility-actions">
+            <a href="{{ routes.search_url }}" class="kv-mobile-utility-btn focus-inset">
+              <span class="svg-wrapper">{{- 'icon-search.svg' | inline_asset_content -}}</span>
+              <span>{{ 'general.search.search' | t }}</span>
+            </a>
+            <a href="{{ routes.account_url }}" class="kv-mobile-utility-btn focus-inset">
+              <span class="svg-wrapper">{{- 'icon-account.svg' | inline_asset_content -}}</span>
+              <span>{{ 'customer.account.title' | t }}</span>
+            </a>
+          </div>
+
           <div class="menu-drawer__utility-links">
             {%- if show_country_selector or show_language_selector -%}
               <div class="menu-drawer__localization header-localization">
@@ -177,93 +277,19 @@
             {%- endif -%}
             {% if show_social_links %}
               <ul class="list list-social list-unstyled" role="list">
-                {%- if settings.social_twitter_link != blank -%}
+                {%- if settings.social_instagram_link != blank -%}
                   <li class="list-social__item">
-                    <a href="{{ settings.social_twitter_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-twitter.svg' | inline_asset_content -}}
-                      </span>
-                      <span class="visually-hidden">{{ 'general.social.links.twitter' | t }}</span>
-                    </a>
-                  </li>
-                {%- endif -%}
-                {%- if settings.social_facebook_link != blank -%}
-                  <li class="list-social__item">
-                    <a href="{{ settings.social_facebook_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-facebook.svg' | inline_asset_content -}}
-                      </span>
-                      <span class="visually-hidden">{{ 'general.social.links.facebook' | t }}</span>
+                    <a href="{{ settings.social_instagram_link }}" class="list-social__link link" target="_blank" rel="noopener">
+                      <span class="svg-wrapper">{{- 'icon-instagram.svg' | inline_asset_content -}}</span>
+                      <span class="visually-hidden">{{ 'general.social.links.instagram' | t }}</span>
                     </a>
                   </li>
                 {%- endif -%}
                 {%- if settings.social_pinterest_link != blank -%}
                   <li class="list-social__item">
-                    <a href="{{ settings.social_pinterest_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-pinterest.svg' | inline_asset_content -}}
-                      </span>
+                    <a href="{{ settings.social_pinterest_link }}" class="list-social__link link" target="_blank" rel="noopener">
+                      <span class="svg-wrapper">{{- 'icon-pinterest.svg' | inline_asset_content -}}</span>
                       <span class="visually-hidden">{{ 'general.social.links.pinterest' | t }}</span>
-                    </a>
-                  </li>
-                {%- endif -%}
-                {%- if settings.social_instagram_link != blank -%}
-                  <li class="list-social__item">
-                    <a href="{{ settings.social_instagram_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-instagram.svg' | inline_asset_content -}}
-                      </span>
-                      <span class="visually-hidden">{{ 'general.social.links.instagram' | t }}</span>
-                    </a>
-                  </li>
-                {%- endif -%}
-                {%- if settings.social_tiktok_link != blank -%}
-                  <li class="list-social__item">
-                    <a href="{{ settings.social_tiktok_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-tiktok.svg' | inline_asset_content -}}
-                      </span>
-                      <span class="visually-hidden">{{ 'general.social.links.tiktok' | t }}</span>
-                    </a>
-                  </li>
-                {%- endif -%}
-                {%- if settings.social_tumblr_link != blank -%}
-                  <li class="list-social__item">
-                    <a href="{{ settings.social_tumblr_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-tumblr.svg' | inline_asset_content -}}
-                      </span>
-                      <span class="visually-hidden">{{ 'general.social.links.tumblr' | t }}</span>
-                    </a>
-                  </li>
-                {%- endif -%}
-                {%- if settings.social_snapchat_link != blank -%}
-                  <li class="list-social__item">
-                    <a href="{{ settings.social_snapchat_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-snapchat.svg' | inline_asset_content -}}
-                      </span>
-                      <span class="visually-hidden">{{ 'general.social.links.snapchat' | t }}</span>
-                    </a>
-                  </li>
-                {%- endif -%}
-                {%- if settings.social_youtube_link != blank -%}
-                  <li class="list-social__item">
-                    <a href="{{ settings.social_youtube_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-youtube.svg' | inline_asset_content -}}
-                      </span>
-                      <span class="visually-hidden">{{ 'general.social.links.youtube' | t }}</span>
-                    </a>
-                  </li>
-                {%- endif -%}
-                {%- if settings.social_vimeo_link != blank -%}
-                  <li class="list-social__item">
-                    <a href="{{ settings.social_vimeo_link }}" class="list-social__link link">
-                      <span class="svg-wrapper">
-                        {{- 'icon-vimeo.svg' | inline_asset_content -}}
-                      </span>
-                      <span class="visually-hidden">{{ 'general.social.links.vimeo' | t }}</span>
                     </a>
                   </li>
                 {%- endif -%}

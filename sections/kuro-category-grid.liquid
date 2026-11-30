@@ -1,0 +1,223 @@
+{{ 'kuroverse-sections.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<section class="kv-section kv-section--surface section-{{ section.id }}-padding color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    <div class="kv-section-header">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="kv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="kv-section-header__title kv-3d-text kv-3d-reveal">{{ section.settings.heading | escape }}</h2>
+      </div>
+      {%- if section.settings.view_all_label != blank -%}
+        <a href="{{ routes.collections_url }}" class="button button--secondary">
+          {{ section.settings.view_all_label | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="kv-category-grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign col = block.settings.collection
+          assign card_title = block.settings.title | default: col.title | default: 'COLLECTION'
+          assign cat_key = card_title | downcase
+          if col != blank
+            assign card_url = col.url
+          elsif cat_key contains 'hoodie'
+            assign card_url = routes.all_products_collection_url | append: '?view=hoodies'
+            if collections['hoodies'] != blank and collections['hoodies'].all_products_count > 0
+              assign card_url = collections['hoodies'].url
+            endif
+          elsif cat_key contains 'jacket'
+            assign card_url = routes.all_products_collection_url | append: '?view=jackets'
+            if collections['jackets'] != blank and collections['jackets'].all_products_count > 0
+              assign card_url = collections['jackets'].url
+            endif
+          elsif cat_key contains 'tee' or cat_key contains 'shirt'
+            assign card_url = routes.all_products_collection_url | append: '?view=t-shirts'
+            if collections['t-shirts'] != blank and collections['t-shirts'].all_products_count > 0
+              assign card_url = collections['t-shirts'].url
+            endif
+          elsif cat_key contains 'sneaker' or cat_key contains 'footwear'
+            assign card_url = routes.all_products_collection_url | append: '?view=footwear'
+            if collections['footwear'] != blank and collections['footwear'].all_products_count > 0
+              assign card_url = collections['footwear'].url
+            elsif collections['sneakers'] != blank and collections['sneakers'].all_products_count > 0
+              assign card_url = collections['sneakers'].url
+            endif
+          else
+            assign card_url = block.settings.fallback_url | default: routes.all_products_collection_url
+          endif
+          assign card_img = block.settings.custom_image | default: col.featured_image
+        -%}
+        <a href="{{ card_url }}" class="kv-category-card" {{ block.shopify_attributes }}>
+          <div class="kv-category-card__media">
+            {%- if card_img != blank -%}
+              {%- assign img_height = card_img.width | divided_by: card_img.aspect_ratio -%}
+              {{
+                card_img
+                | image_url: width: 900
+                | image_tag:
+                  widths: '360, 540, 720, 900',
+                  sizes: '(min-width: 990px) 24vw, 48vw',
+                  width: card_img.width,
+                  height: img_height,
+                  loading: 'lazy',
+                  alt: card_img.alt | default: card_title | escape
+              }}
+            {%- else -%}
+              {%- liquid
+                assign cat_key = card_title | downcase
+                if cat_key contains 'hoodie'
+                  assign fallback_img = 'kv-hoodie-gojo-wash.jpg'
+                  assign fb_w = 753
+                  assign fb_h = 751
+                elsif cat_key contains 'jacket'
+                  assign fallback_img = 'kv-jacket-heavy-mech.jpg'
+                  assign fb_w = 585
+                  assign fb_h = 421
+                elsif cat_key contains 'tee' or cat_key contains 'shirt'
+                  assign fallback_img = 'kv-tee-tanjiro-back.jpg'
+                  assign fb_w = 745
+                  assign fb_h = 724
+                else
+                  assign fallback_img = 'kv-sneaker-jujutsu.jpg'
+                  assign fb_w = 745
+                  assign fb_h = 717
+                endif
+              -%}
+              <img
+                src="{{ fallback_img | asset_url }}"
+                alt="{{ card_title | escape }}"
+                width="{{ fb_w }}"
+                height="{{ fb_h }}"
+                loading="lazy"
+              >
+            {%- endif -%}
+          </div>
+          <div class="kv-category-card__overlay">
+            <span class="kv-category-card__index">0{{ forloop.index }} //</span>
+            <h3 class="kv-category-card__title">
+              <span>{{ card_title | escape }}</span>
+              <span class="kv-category-card__arrow" aria-hidden="true">
+                {{- 'icon-arrow.svg' | inline_asset_content -}}
+              </span>
+            </h3>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "KUROVERSE Categories",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 8,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "CURATED SILHOUETTES",
+      "label": "Eyebrow label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "SHOP BY CATEGORY",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "default": "ALL COLLECTIONS",
+      "label": "View all label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64,
+      "label": "Bottom padding"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category card",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Custom title (optional)"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Override image (optional)"
+        },
+        {
+          "type": "url",
+          "id": "fallback_url",
+          "label": "Fallback URL if collection not yet selected"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "KUROVERSE Categories",
+      "blocks": [
+        { "type": "category", "settings": { "title": "HOODIES", "fallback_url": "/collections/hoodies" } },
+        { "type": "category", "settings": { "title": "JACKETS", "fallback_url": "/collections/jackets" } },
+        { "type": "category", "settings": { "title": "T-SHIRTS", "fallback_url": "/collections/t-shirts" } },
+        { "type": "category", "settings": { "title": "SNEAKERS", "fallback_url": "/collections/sneakers" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

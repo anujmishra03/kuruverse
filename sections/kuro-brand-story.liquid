@@ -1,0 +1,147 @@
+{{ 'kuroverse-sections.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<section id="kuroverse-brand-story" class="kv-section section-{{ section.id }}-padding color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    <div class="kv-split-grid kv-split-grid--reverse">
+      <div class="kv-split-grid__text">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="kv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        <h2 class="kv-editorial-title kv-3d-text kv-3d-reveal">{{ section.settings.heading | newline_to_br }}</h2>
+
+        {%- if section.settings.description != blank -%}
+          <p class="kv-editorial-copy">{{ section.settings.description | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.cta_label != blank -%}
+          <a
+            href="{{ section.settings.cta_link | default: routes.collections_url }}"
+            class="button button--secondary"
+          >
+            {{ section.settings.cta_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="kv-split-grid__media">
+        <div class="kv-editorial-media" data-kv-tilt>
+          {%- if section.settings.image != blank -%}
+            {%- assign img_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio -%}
+            {{
+              section.settings.image
+              | image_url: width: 1400
+              | image_tag:
+                widths: '375, 550, 750, 1100, 1400',
+                sizes: '(min-width: 990px) 45vw, 100vw',
+                width: section.settings.image.width,
+                height: img_height,
+                loading: 'lazy',
+                alt: section.settings.image.alt | default: section.settings.heading | escape
+            }}
+          {%- else -%}
+            <img
+              src="{{ 'kv-hoodie-itachi.jpg' | asset_url }}"
+              alt="KUROVERSE Streetwear Identity Portrait"
+              width="630"
+              height="613"
+              loading="lazy"
+            >
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "KUROVERSE Brand Story",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "BRAND STORY",
+      "label": "Eyebrow label"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "default": "MADE FOR THE FANDOM.\nDESIGNED FOR THE STREETS.",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "default": "KUROVERSE is where anime culture meets contemporary streetwear. Every piece is an expression of identity, creativity, and individuality.",
+      "label": "Supporting text"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "default": "EXPLORE COLLECTIONS",
+      "label": "CTA button label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Editorial image"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72,
+      "label": "Bottom padding"
+    }
+  ],
+  "presets": [
+    {
+      "name": "KUROVERSE Brand Story"
+    }
+  ]
+}
+{% endschema %}

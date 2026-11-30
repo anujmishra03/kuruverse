@@ -101,6 +101,40 @@
           {%- endif -%}
         </div>
       {%- endform -%}
+
+      {%- assign pdp_box_variant = product.selected_or_first_available_variant -%}
+      {%- assign pdp_box_img = pdp_box_variant.featured_image | default: product.featured_image -%}
+      <kuroverse-pdp-box
+        class="kv-pdp-box no-js-hidden"
+        data-product-id="{{ product.id }}"
+        data-product-title="{{ product.title | escape }}"
+        data-product-url="{{ product.url }}"
+        data-product-image="{% if pdp_box_img %}{{ pdp_box_img | image_url: width: 500 }}{% endif %}"
+        data-default-variant-id="{{ pdp_box_variant.id }}"
+      >
+        <div class="kv-pdp-box__meta">
+          <span>3-PIECE CUSTOM BOX</span>
+          <button type="button" class="kv-pdp-box__view-link" data-pdp-view-box>
+            VIEW BOX &amp; BILLING
+          </button>
+        </div>
+        <button
+          type="button"
+          class="button button--secondary button--full-width"
+          data-pdp-add-box
+          aria-pressed="false"
+          {% unless pdp_box_variant.available %}disabled{% endunless %}
+        >
+          {%- if pdp_box_variant.available -%}
+            ADD TO BOX
+          {%- else -%}
+            SOLD OUT
+          {%- endif -%}
+        </button>
+        <script type="application/json" data-pdp-variants-json>
+          {{ product.variants | json }}
+        </script>
+      </kuroverse-pdp-box>
     </product-form>
   {%- else -%}
     <div class="product-form">

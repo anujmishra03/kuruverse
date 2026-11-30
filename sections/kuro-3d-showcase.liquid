@@ -1,0 +1,344 @@
+{{ 'kuroverse-sections.css' | asset_url | stylesheet_tag }}
+{{ 'kuroverse-3d.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<section class="kv-vault section-{{ section.id }}-padding color-{{ section.settings.color_scheme }}">
+  {%- if section.settings.enable_anime_gif_bg -%}
+    <div class="kv-anime-gif-bg" aria-hidden="true">
+      <img
+        src="{{ 'kv-anime-motion-bg.gif' | asset_url }}"
+        alt=""
+        width="240"
+        height="135"
+        loading="lazy"
+      >
+    </div>
+  {%- endif -%}
+
+  <div class="kv-vault__inner page-width">
+    <div class="kv-section-header kv-3d-stage">
+      <div>
+        <span class="kv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        <h2 class="kv-section-header__title kv-3d-text kv-3d-reveal">{{ section.settings.heading | escape }}</h2>
+      </div>
+      {%- assign vault_box_url = routes.all_products_collection_url | append: '?view=build-your-box' -%}
+      {%- if pages['build-your-box'] != blank -%}
+        {%- assign vault_box_url = pages['build-your-box'].url -%}
+      {%- endif -%}
+      <a href="{{ vault_box_url }}" class="button button--primary">
+        BUILD YOUR BOX
+      </a>
+    </div>
+
+    <kuroverse-vault class="kv-vault__layout">
+      {%- assign first_block = section.blocks.first -%}
+      {%- liquid
+        assign stage_asset = first_block.settings.default_asset | default: 'kv-sneaker-akatsuki.jpg'
+        if first_block.settings.image != blank
+          assign stage_src = first_block.settings.image | image_url: width: 900
+        else
+          assign stage_src = stage_asset | asset_url
+        endif
+      -%}
+
+      <div class="kv-vault-stage" data-kv-tilt>
+        <img
+          src="{{ 'kv-anime-aura-ring.gif' | asset_url }}"
+          alt=""
+          width="160"
+          height="160"
+          loading="lazy"
+          class="kv-vault-stage__ring"
+          aria-hidden="true"
+        >
+
+        <span class="kv-vault-stage__badge" data-vault-stage-tag>
+          {{ first_block.settings.tag | default: '3D ARCHIVE DROP' | escape }}
+        </span>
+
+        <div class="kv-vault-stage__media">
+          <img
+            src="{{ stage_src }}"
+            alt="{{ first_block.settings.title | default: 'KUROVERSE Grail Drop' | escape }}"
+            width="720"
+            height="720"
+            loading="lazy"
+            class="kv-vault-stage__img"
+            data-vault-stage-img
+          >
+        </div>
+
+        <div class="kv-vault-stage__footer">
+          <div>
+            <h3 class="kv-vault-stage__name" data-vault-stage-name>
+              {{ first_block.settings.title | default: 'AKATSUKI BLOOD MOON HIGH-TOP' | escape }}
+            </h3>
+            <p class="kv-vault-stage__desc" data-vault-stage-desc>
+              {{ first_block.settings.description | default: 'Crimson cloud colorway with anime storm backdrop. Box-eligible piece.' | escape }}
+            </p>
+          </div>
+          <a
+            href="{{ first_block.settings.link | default: routes.all_products_collection_url }}"
+            class="button button--secondary"
+            data-vault-stage-link
+          >
+            EXPLORE DROP
+          </a>
+        </div>
+      </div>
+
+      <div class="kv-vault-deck" role="list" aria-label="Interactive 3D drop selector">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign item_asset = block.settings.default_asset | default: 'kv-sneaker-akatsuki.jpg'
+            if block.settings.image != blank
+              assign item_src = block.settings.image | image_url: width: 640
+            else
+              assign item_src = item_asset | asset_url
+            endif
+            assign tag_lower = block.settings.tag | downcase
+            if block.settings.link != blank
+              assign item_link = block.settings.link
+            elsif tag_lower contains 'hoodie'
+              assign item_link = collections['hoodies'].url | default: routes.all_products_collection_url
+            elsif tag_lower contains 'jacket'
+              assign item_link = collections['jackets'].url | default: routes.all_products_collection_url
+            elsif tag_lower contains 't-shirt' or tag_lower contains 'tee'
+              assign item_link = collections['t-shirts'].url | default: routes.all_products_collection_url
+            elsif tag_lower contains 'footwear' or tag_lower contains 'sneaker'
+              assign item_link = collections['sneakers'].url | default: routes.all_products_collection_url
+            else
+              assign item_link = routes.all_products_collection_url
+            endif
+          -%}
+          <button
+            type="button"
+            class="kv-vault-card{% if forloop.first %} is-active{% endif %}"
+            data-vault-card
+            data-kv-tilt
+            data-image="{{ item_src }}"
+            data-title="{{ block.settings.title | escape }}"
+            data-tag="{{ block.settings.tag | escape }}"
+            data-desc="{{ block.settings.description | escape }}"
+            data-link="{{ item_link }}"
+            aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            <div class="kv-vault-card__media">
+              <img
+                src="{{ item_src }}"
+                alt="{{ block.settings.title | escape }}"
+                width="480"
+                height="480"
+                loading="lazy"
+              >
+            </div>
+            <span class="kv-vault-card__cat">{{ block.settings.tag | escape }}</span>
+            <h3 class="kv-vault-card__title">{{ block.settings.title | escape }}</h3>
+          </button>
+        {%- endfor -%}
+      </div>
+    </kuroverse-vault>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "KUROVERSE 3D Grail Vault",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 9,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "INTERACTIVE 3D SHOWCASE",
+      "label": "Eyebrow label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "3D ANIME GRAIL VAULT.",
+      "label": "Heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_anime_gif_bg",
+      "default": true,
+      "label": "Enable animated anime speedline GIF backdrop"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72,
+      "label": "Bottom padding"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "drop_item",
+      "name": "3D Drop Piece",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom image (optional)"
+        },
+        {
+          "type": "text",
+          "id": "default_asset",
+          "default": "kv-sneaker-akatsuki.jpg",
+          "label": "Built-in asset filename"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "default": "SNEAKERS // DROP 01",
+          "label": "Tag"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "default": "AKATSUKI BLOOD MOON HIGH-TOP",
+          "label": "Title"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "default": "Crimson cloud silhouette built for dark streetwear fits.",
+          "label": "Description"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Destination link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "KUROVERSE 3D Grail Vault",
+      "blocks": [
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-akatsuki.jpg",
+            "tag": "FOOTWEAR // LIMITED",
+            "title": "CRIMSON CLOUD HIGH-TOP",
+            "description": "Blood-moon crimson & obsidian sneaker silhouette."
+          }
+        },
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-jujutsu.jpg",
+            "tag": "FOOTWEAR // SPLIT",
+            "title": "CURSED DUO SPLIT HIGH-TOP",
+            "description": "Crimson & violet split manga collector edition."
+          }
+        },
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-hoodie-crimson-fox.jpg",
+            "tag": "HOODIES // NEON",
+            "title": "CRIMSON KITSUNE HOODIE",
+            "description": "Heavyweight black fleece with glowing crimson back/chest art."
+          }
+        },
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-tee-tanjiro-float.jpg",
+            "tag": "T-SHIRTS // DROP",
+            "title": "SHONEN BLADE HEAVY TEE",
+            "description": "Boxy drop-shoulder tee with crimson kanji embroidery."
+          }
+        },
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-jacket-heavy-mech.jpg",
+            "tag": "JACKETS // TECH",
+            "title": "HEAVY MECH KANJI JACKET",
+            "description": "Oversized technical shell with oversized back typography."
+          }
+        },
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-manga-eyes.jpg",
+            "tag": "FOOTWEAR // MONO",
+            "title": "SPEEDLINE MANGA HIGH-TOP",
+            "description": "High-contrast monochrome manga eye speedline canvas."
+          }
+        },
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-power.jpg",
+            "tag": "FOOTWEAR // ARCHIVE",
+            "title": "BLOOD FIEND HIGH-TOP",
+            "description": "Slate navy and distressed ink graphic panels."
+          }
+        },
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-sun.jpg",
+            "tag": "FOOTWEAR // SOLAR",
+            "title": "SUNFLARE CLOUD HIGH-TOP",
+            "description": "Warm amber swirl leather panels with cream suede toe."
+          }
+        },
+        {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-prism.jpg",
+            "tag": "FOOTWEAR // PRISM",
+            "title": "PRISM GUARDIAN PACK",
+            "description": "Iridescent retro anime skate & high-top capsule."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

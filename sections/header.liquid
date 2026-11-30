@@ -164,14 +164,14 @@
       assign language_selector = true
     endif
   -%}
-  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
+  <header class="header header--{{ section.settings.logo_position }}{% if section.settings.logo_position == 'middle-left' %} header--kv-center{% endif %} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank or section.settings.use_kuroverse_default_nav %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
     {%- liquid
       assign render_search_left = false
-      if section.settings.logo_position == 'top-center' or section.settings.menu == blank or shop.customer_accounts_enabled
+      if section.settings.logo_position == 'top-center' or section.settings.menu == blank and section.settings.use_kuroverse_default_nav == false or shop.customer_accounts_enabled
         assign render_search_left = true
       endif
 
-      if section.settings.menu != blank
+      if section.settings.menu != blank or section.settings.use_kuroverse_default_nav
         render 'header-drawer', show_country_selector: country_selector, show_language_selector: language_selector, show_social_links: social_links
       endif
 
@@ -205,7 +205,10 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          <span class="kv-wordmark">
+            <span class="kv-wordmark__mark" aria-hidden="true"></span>
+            <span>{{ shop.name | default: 'KUROVERSE' | escape }}</span>
+          </span>
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -214,7 +217,7 @@
     {%- endif -%}
 
     {%- liquid
-      if section.settings.menu != blank
+      if section.settings.menu != blank or section.settings.use_kuroverse_default_nav
         if section.settings.menu_type_desktop == 'dropdown'
           render 'header-dropdown-menu'
         elsif section.settings.menu_type_desktop != 'drawer'
@@ -290,6 +293,15 @@
           <span slot="signed-out-avatar" class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
           <span slot="signed-out-avatar" class="visually-hidden">{{ 'customer.log_in' | t }}</span>
         </shopify-account>
+      {%- else -%}
+        <a
+          href="{{ routes.account_url }}"
+          class="header__icon header__icon--account link focus-inset small-hide"
+          aria-label="{{ 'customer.account.title' | t }}"
+        >
+          <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
+          <span class="visually-hidden">{{ 'customer.account.title' | t }}</span>
+        </a>
       {%- endif -%}
 
       {%- for block in section.blocks -%}
@@ -298,6 +310,19 @@
             {% render block %}
         {%- endcase -%}
       {%- endfor -%}
+
+      {%- assign header_box_url = routes.all_products_collection_url | append: '?view=build-your-box' -%}
+      {%- if pages['build-your-box'] != blank -%}
+        {%- assign header_box_url = pages['build-your-box'].url -%}
+      {%- endif -%}
+      <a
+        href="{{ header_box_url }}"
+        class="kv-header-box-mobile large-up-hide link focus-inset"
+        data-header-box-link
+        aria-label="Build Your Box"
+      >
+        <span>BOX (<span data-header-box-count>0</span>/3)</span>
+      </a>
 
       <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset" id="cart-icon-bubble">
         {% if cart == empty %}
@@ -550,6 +575,18 @@
       "id": "menu",
       "default": "main-menu",
       "label": "t:sections.header.settings.menu.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_kuroverse_default_nav",
+      "default": true,
+      "label": "Use KUROVERSE curated navigation",
+      "info": "Displays NEW DROPS, CLOTHING, FOOTWEAR, COLLECTIONS, and BUILD YOUR BOX automatically if no custom Shopify menu is set."
+    },
+    {
+      "type": "url",
+      "id": "build_your_box_url",
+      "label": "Build Your Box page link"
     },
     {
       "type": "select",

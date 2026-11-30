@@ -1,0 +1,418 @@
+{{ 'build-your-box.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'build-your-box.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign source_collection = section.settings.collection
+  if source_collection == blank
+    assign source_collection = collections.all
+  endif
+  assign box_size = 3
+  assign box_name = section.settings.box_name | default: 'KUROVERSE CUSTOM BOX'
+  assign product_types = source_collection.products | map: 'type' | uniq | compact
+  assign hoodies_url = routes.all_products_collection_url | append: '?view=hoodies'
+  if collections['hoodies'] != blank and collections['hoodies'].all_products_count > 0
+    assign hoodies_url = collections['hoodies'].url
+  endif
+  assign footwear_url = routes.all_products_collection_url | append: '?view=footwear'
+  if collections['footwear'] != blank and collections['footwear'].all_products_count > 0
+    assign footwear_url = collections['footwear'].url
+  elsif collections['sneakers'] != blank and collections['sneakers'].all_products_count > 0
+    assign footwear_url = collections['sneakers'].url
+  endif
+  assign tshirts_url = routes.all_products_collection_url | append: '?view=t-shirts'
+  if collections['t-shirts'] != blank and collections['t-shirts'].all_products_count > 0
+    assign tshirts_url = collections['t-shirts'].url
+  endif
+  assign jackets_url = routes.all_products_collection_url | append: '?view=jackets'
+  if collections['jackets'] != blank and collections['jackets'].all_products_count > 0
+    assign jackets_url = collections['jackets'].url
+  endif
+  assign accessories_url = routes.all_products_collection_url | append: '?view=accessories'
+  if collections['accessories'] != blank and collections['accessories'].all_products_count > 0
+    assign accessories_url = collections['accessories'].url
+  endif
+-%}
+
+<kuroverse-box-builder
+  class="kv-box-builder color-{{ section.settings.color_scheme }}"
+  data-box-size="{{ box_size }}"
+  data-box-name="{{ box_name | escape }}"
+  data-money-format="{{ shop.money_format | escape }}"
+  data-hoodies-url="{{ hoodies_url | escape }}"
+  data-footwear-url="{{ footwear_url | escape }}"
+  data-tshirts-url="{{ tshirts_url | escape }}"
+  data-jackets-url="{{ jackets_url | escape }}"
+  data-accessories-url="{{ accessories_url | escape }}"
+>
+  <div class="kv-box-hero" style="position: relative; overflow: hidden;">
+    <div class="kv-anime-gif-bg" aria-hidden="true" style="opacity: 0.28;">
+      <img
+        src="{{ 'kv-anime-motion-bg.gif' | asset_url }}"
+        alt=""
+        width="240"
+        height="135"
+        loading="eager"
+      >
+    </div>
+    <div class="page-width" style="position: relative; z-index: 2;">
+      <span class="kv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      <h1 class="kv-box-hero__title kv-3d-text kv-3d-text--hero">{{ section.settings.heading | escape }}</h1>
+      <p class="kv-box-hero__sub">{{ section.settings.subheading | escape }}</p>
+
+      <div class="kv-step-tracker" role="list" aria-label="Box selection progress">
+        <div class="kv-step-pill is-active" data-box-step="1" role="listitem">
+          <span class="kv-step-pill__label">STEP 01 — FIRST PICK</span>
+          <span class="kv-step-pill__state" data-step-state>CHOOSE NOW</span>
+        </div>
+        <div class="kv-step-pill" data-box-step="2" role="listitem">
+          <span class="kv-step-pill__label">STEP 02 — SECOND PICK</span>
+          <span class="kv-step-pill__state" data-step-state>PENDING</span>
+        </div>
+        <div class="kv-step-pill" data-box-step="3" role="listitem">
+          <span class="kv-step-pill__label">STEP 03 — FINAL PICK</span>
+          <span class="kv-step-pill__state" data-step-state>PENDING</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-width">
+    <div class="kv-box-alert" data-box-alert role="status" aria-live="polite" hidden style="margin-top: 2.8rem;">
+      <span data-box-alert-text></span>
+      <button type="button" class="cart-box-group__remove-btn" data-box-alert-close aria-label="Dismiss message">DISMISS</button>
+    </div>
+
+    <section class="kv-box-stage" data-box-summary aria-label="Your KUROVERSE Box">
+      <div class="kv-box-stage__header">
+        <div>
+          <span class="kv-eyebrow">3-PIECE CUSTOM CURATION</span>
+          <h2 class="kv-box-summary__title" style="margin-top: 0.6rem;">YOUR KUROVERSE BOX</h2>
+        </div>
+        <div class="kv-box-stage__status-group">
+          <span class="kv-box-summary__counter" data-box-counter>0/3 SELECTED</span>
+          <p class="kv-box-stage__status-line" data-box-status-line>
+            CHOOSE 3 MORE ITEMS TO COMPLETE YOUR BOX
+          </p>
+        </div>
+      </div>
+
+      <div class="kv-box-stage-slots" data-box-slots aria-live="polite"></div>
+
+      <div class="kv-box-stage__footer">
+        <div class="kv-billing-card" aria-label="Box billing breakdown">
+          <h3 class="kv-billing-card__heading">BILLING BREAKDOWN</h3>
+          <div class="kv-billing-row">
+            <span>ITEMS SUBTOTAL</span>
+            <strong data-box-subtotal>{{ 0 | money }}</strong>
+          </div>
+          <div class="kv-billing-row kv-billing-row--savings" data-box-savings-row hidden>
+            <span>SALE SAVINGS</span>
+            <strong data-box-savings>-{{ 0 | money }}</strong>
+          </div>
+          <div class="kv-billing-row">
+            <span>SHIPPING</span>
+            <span>Calculated at checkout</span>
+          </div>
+          <div class="kv-billing-row">
+            <span>TAXES</span>
+            <span>{% if cart.taxes_included %}Included{% else %}Calculated at checkout{% endif %}</span>
+          </div>
+          <div class="kv-billing-row kv-billing-row--total">
+            <span>ESTIMATED BOX TOTAL</span>
+            <strong data-box-total>{{ 0 | money }}</strong>
+          </div>
+        </div>
+
+        <div class="kv-box-stage__actions-col">
+          <div class="kv-box-summary__actions">
+            <button
+              type="button"
+              class="button button--primary kv-box-summary__submit"
+              data-box-submit
+              disabled
+            >
+              CHOOSE 3 MORE ITEMS
+            </button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <button
+                type="button"
+                class="kv-box-summary__clear"
+                data-box-save
+                disabled
+              >
+                SAVE FOR LATER
+              </button>
+              <button
+                type="button"
+                class="kv-box-summary__clear"
+                data-box-clear
+                disabled
+              >
+                CLEAR BOX
+              </button>
+            </div>
+            <div class="kv-box-stage__browse-links">
+              <a href="{{ hoodies_url }}" class="kv-saved-btn">BROWSE HOODIES</a>
+              <a href="{{ footwear_url }}" class="kv-saved-btn">BROWSE FOOTWEAR</a>
+              <a href="{{ tshirts_url }}" class="kv-saved-btn">BROWSE T-SHIRTS</a>
+              <a href="{{ jackets_url }}" class="kv-saved-btn">BROWSE JACKETS</a>
+              <a href="{{ accessories_url }}" class="kv-saved-btn">BROWSE ACCESSORIES</a>
+            </div>
+          </div>
+
+          <div class="kv-box-summary__error" data-box-error role="alert" aria-live="assertive" hidden></div>
+
+          <div class="kv-saved-section" style="margin-top: 1.6rem;">
+            <h3 class="kv-billing-card__heading">SAVED FOR LATER</h3>
+            <div class="kv-saved-list" data-box-saved-list></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="kv-box-filters">
+      <div class="kv-box-filter-tabs" role="group" aria-label="Filter eligible pieces by category">
+        <button
+          type="button"
+          class="kv-box-filter-tab is-active"
+          data-box-filter="all"
+          aria-pressed="true"
+        >
+          ALL PIECES
+        </button>
+        {%- if source_collection.products.size > 0 -%}
+          {%- for p_type in product_types -%}
+            {%- if p_type != blank -%}
+              <button
+                type="button"
+                class="kv-box-filter-tab"
+                data-box-filter="{{ p_type | escape }}"
+                aria-pressed="false"
+              >
+                {{ p_type | escape }}
+              </button>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign archive_types = 'Hoodies,T-Shirts,Jackets,Footwear,Accessories' | split: ',' -%}
+          {%- for a_type in archive_types -%}
+            <button
+              type="button"
+              class="kv-box-filter-tab"
+              data-box-filter="{{ a_type }}"
+              aria-pressed="false"
+            >
+              {{ a_type }}
+            </button>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+      <div class="kv-box-count-status">
+        {%- if source_collection.products.size > 0 -%}
+          {{ source_collection.products.size }} ELIGIBLE PIECES
+        {%- else -%}
+          16 ELIGIBLE PIECES
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="kv-box-catalog-wrap">
+      {%- if source_collection.products.size == 0 -%}
+        <div class="kv-box-grid">
+          {% render 'kuroverse-archive-catalog',
+            category: 'all',
+            section_id: section.id,
+            render_mode: 'builder'
+          %}
+        </div>
+      {%- else -%}
+        <div class="kv-box-grid">
+          {%- for product in source_collection.products limit: section.settings.products_limit -%}
+            {%- assign default_variant = product.selected_or_first_available_variant -%}
+            {%- assign primary_image = default_variant.featured_image | default: product.featured_image -%}
+            <article
+              class="kv-box-card"
+              data-box-card
+              data-product-id="{{ product.id }}"
+              data-product-title="{{ product.title | escape }}"
+              data-product-url="{{ product.url | escape }}"
+              data-product-type="{{ product.type | escape }}"
+              data-product-image="{% if primary_image %}{{ primary_image | image_url: width: 640 }}{% endif %}"
+              data-default-variant-id="{{ default_variant.id }}"
+            >
+              <div class="kv-box-card__media">
+                {%- if primary_image != blank -%}
+                  <img
+                    src="{{ primary_image | image_url: width: 640 }}"
+                    alt="{{ primary_image.alt | default: product.title | escape }}"
+                    class="kv-box-card__img"
+                    width="640"
+                    height="{{ 640 | divided_by: primary_image.aspect_ratio | ceil }}"
+                    loading="{% if forloop.index <= 4 %}eager{% else %}lazy{% endif %}"
+                    data-card-image
+                  >
+                {%- else -%}
+                  {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+                <span class="kv-box-card__pick-badge" data-pick-badge hidden>IN BOX</span>
+              </div>
+
+              <div class="kv-box-card__body">
+                <h2 class="kv-box-card__title">
+                  <a href="{{ product.url }}">{{ product.title | escape }}</a>
+                </h2>
+
+                <div class="kv-box-card__price-row">
+                  <span class="kv-box-card__price" data-card-price>
+                    {{ default_variant.price | money }}
+                  </span>
+                  <s
+                    class="kv-box-card__compare"
+                    data-card-compare
+                    {% unless default_variant.compare_at_price > default_variant.price %}
+                      hidden
+                    {% endunless %}
+                  >
+                    {%- if default_variant.compare_at_price > default_variant.price -%}
+                      {{ default_variant.compare_at_price | money }}
+                    {%- endif -%}
+                  </s>
+                </div>
+
+                {%- if product.has_only_default_variant == false -%}
+                  <div class="kv-box-card__variant-wrap">
+                    <label class="kv-box-card__variant-label" for="BoxVariant-{{ section.id }}-{{ product.id }}">
+                      SELECT OPTION
+                    </label>
+                    <select
+                      id="BoxVariant-{{ section.id }}-{{ product.id }}"
+                      class="kv-box-card__variant-select"
+                      data-variant-select
+                    >
+                      {%- for variant in product.variants -%}
+                        <option
+                          value="{{ variant.id }}"
+                          {% if variant.id == default_variant.id %}
+                            selected="selected"
+                          {% endif %}
+                          {% unless variant.available %}
+                            disabled="disabled"
+                          {% endunless %}
+                        >
+                          {{ variant.title | escape }}{% unless variant.available %} — Sold Out{% endunless %}
+                        </option>
+                      {%- endfor -%}
+                    </select>
+                  </div>
+                {%- else -%}
+                  <div class="kv-box-card__variant-single">
+                    {%- if default_variant.available -%}
+                      One Size / Ready to Ship
+                    {%- else -%}
+                      Sold Out
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+                <div class="kv-box-card__actions">
+                  <button
+                    type="button"
+                    class="kv-box-card__select-btn"
+                    data-select-toggle
+                    aria-pressed="false"
+                    {% unless default_variant.available %}
+                      disabled
+                    {% endunless %}
+                  >
+                    {%- if default_variant.available -%}
+                      ADD TO BOX
+                    {%- else -%}
+                      SOLD OUT
+                    {%- endif -%}
+                  </button>
+                  <a href="{{ product.url }}" class="kv-card-box__details-link" style="text-align: center;">
+                    VIEW PRODUCT DETAILS
+                  </a>
+                </div>
+              </div>
+
+              <script type="application/json" data-variants-json>
+                {{ product.variants | json }}
+              </script>
+            </article>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="kv-box-mobile-bar">
+    <div class="kv-box-mobile-bar__meta">
+      <span class="kv-box-mobile-bar__count" data-box-mobile-count>0 / 3 SELECTED</span>
+      <span class="kv-box-mobile-bar__price" data-box-mobile-price>{{ 0 | money }}</span>
+    </div>
+    <button type="button" class="button button--primary kv-box-mobile-bar__btn" data-box-mobile-action>
+      VIEW YOUR BOX
+    </button>
+  </div>
+</kuroverse-box-builder>
+
+{% schema %}
+{
+  "name": "KUROVERSE Build Your Box",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "CUSTOM STREETWEAR CURATION",
+      "label": "Eyebrow label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "BUILD YOUR OWN BOX.",
+      "label": "Page heading"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "default": "Choose exactly three pieces from the KUROVERSE collection. Your style, your combination.",
+      "label": "Subheading"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Eligible box products collection",
+      "info": "Defaults to All Products if left unselected."
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "min": 6,
+      "max": 48,
+      "step": 6,
+      "default": 24,
+      "label": "Maximum products displayed"
+    },
+    {
+      "type": "text",
+      "id": "box_name",
+      "default": "KUROVERSE CUSTOM BOX",
+      "label": "Cart bundle display name"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "KUROVERSE Build Your Box"
+    }
+  ]
+}
+{% endschema %}

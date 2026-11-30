@@ -1,50 +1,194 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero_campaign": {
+      "type": "kuro-hero",
+      "settings": {
+        "overlay_opacity": 85,
+        "enable_anime_gif_bg": true,
+        "show_popup_cards": true,
+        "eyebrow": "SEASON 01 // WEAR YOUR UNIVERSE",
+        "heading": "YOUR STYLE.\nYOUR UNIVERSE.",
+        "subheading": "Anime-inspired streetwear. Designed for those who refuse to blend in.",
+        "primary_cta_label": "EXPLORE COLLECTION",
+        "primary_cta_link": "shopify://collections/all",
+        "secondary_cta_label": "BUILD YOUR BOX",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "brand_intro": {
+      "type": "kuro-brand-intro",
+      "settings": {
+        "eyebrow": "THE PHILOSOPHY",
+        "heading": "NOT JUST MERCH.\nIT'S AN IDENTITY.",
+        "description": "KUROVERSE brings anime-inspired culture into everyday streetwear. Explore designs influenced by imagination, individuality, and the worlds that inspire us.",
+        "cta_label": "SHOP ALL PIECES",
+        "cta_link": "shopify://collections/all",
+        "pillar_1": "OVERSIZED SILHOUETTES",
+        "pillar_2": "GRAPHIC ARCHIVE",
+        "pillar_3": "LIMITED CAPSULES",
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "shop_by_category": {
+      "type": "kuro-category-grid",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "cat_hoodies": {
+          "type": "category",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "title": "HOODIES",
+            "fallback_url": "/collections/hoodies"
           }
         },
-        "button": {
-          "type": "buttons",
+        "cat_jackets": {
+          "type": "category",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "title": "JACKETS",
+            "fallback_url": "/collections/jackets"
+          }
+        },
+        "cat_tshirts": {
+          "type": "category",
+          "settings": {
+            "title": "T-SHIRTS",
+            "fallback_url": "/collections/t-shirts"
+          }
+        },
+        "cat_sneakers": {
+          "type": "category",
+          "settings": {
+            "title": "SNEAKERS",
+            "fallback_url": "/collections/sneakers"
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "cat_hoodies",
+        "cat_jackets",
+        "cat_tshirts",
+        "cat_sneakers"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "eyebrow": "CURATED SILHOUETTES",
+        "heading": "SHOP BY CATEGORY",
+        "view_all_label": "ALL COLLECTIONS",
+        "color_scheme": "scheme-2",
+        "padding_top": 64,
+        "padding_bottom": 64
       }
     },
-    "featured_collection": {
+    "grail_vault_3d": {
+      "type": "kuro-3d-showcase",
+      "blocks": {
+        "drop_akatsuki": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-akatsuki.jpg",
+            "tag": "FOOTWEAR // LIMITED",
+            "title": "CRIMSON CLOUD HIGH-TOP",
+            "description": "Blood-moon crimson and obsidian sneaker silhouette."
+          }
+        },
+        "drop_jujutsu": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-jujutsu.jpg",
+            "tag": "FOOTWEAR // SPLIT",
+            "title": "CURSED DUO SPLIT HIGH-TOP",
+            "description": "Crimson and violet split manga collector edition."
+          }
+        },
+        "drop_fox_hoodie": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-hoodie-crimson-fox.jpg",
+            "tag": "HOODIES // NEON",
+            "title": "CRIMSON KITSUNE HOODIE",
+            "description": "Heavyweight black fleece with glowing crimson chest art."
+          }
+        },
+        "drop_tanjiro_tee": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-tee-tanjiro-float.jpg",
+            "tag": "T-SHIRTS // DROP",
+            "title": "SHONEN BLADE HEAVY TEE",
+            "description": "Boxy drop-shoulder tee with crimson kanji embroidery."
+          }
+        },
+        "drop_mech_jacket": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-jacket-heavy-mech.jpg",
+            "tag": "JACKETS // TECH",
+            "title": "HEAVY MECH KANJI JACKET",
+            "description": "Oversized technical shell with bold back typography."
+          }
+        },
+        "drop_manga_eyes": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-manga-eyes.jpg",
+            "tag": "FOOTWEAR // MONO",
+            "title": "SPEEDLINE MANGA HIGH-TOP",
+            "description": "High-contrast monochrome manga speedline canvas."
+          }
+        },
+        "drop_power": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-power.jpg",
+            "tag": "FOOTWEAR // ARCHIVE",
+            "title": "BLOOD FIEND HIGH-TOP",
+            "description": "Slate navy and distressed ink graphic panels."
+          }
+        },
+        "drop_sun": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-sun.jpg",
+            "tag": "FOOTWEAR // SOLAR",
+            "title": "SUNFLARE CLOUD HIGH-TOP",
+            "description": "Warm amber swirl leather panels with cream suede toe."
+          }
+        },
+        "drop_prism": {
+          "type": "drop_item",
+          "settings": {
+            "default_asset": "kv-sneaker-prism.jpg",
+            "tag": "FOOTWEAR // PRISM",
+            "title": "PRISM GUARDIAN PACK",
+            "description": "Iridescent retro anime skate and high-top capsule."
+          }
+        }
+      },
+      "block_order": [
+        "drop_akatsuki",
+        "drop_jujutsu",
+        "drop_fox_hoodie",
+        "drop_tanjiro_tee",
+        "drop_mech_jacket",
+        "drop_manga_eyes",
+        "drop_power",
+        "drop_sun",
+        "drop_prism"
+      ],
+      "settings": {
+        "eyebrow": "INTERACTIVE 3D SHOWCASE",
+        "heading": "3D ANIME GRAIL VAULT.",
+        "enable_anime_gif_bg": true,
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "featured_products": {
       "type": "featured-collection",
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
+        "title": "THE LATEST DROP.",
+        "heading_size": "h1",
+        "description": "<p>Essential oversized silhouettes, graphic tees, and outerwear crafted for the streets.</p>",
         "show_description": false,
         "description_style": "body",
         "collection": "all",
@@ -53,23 +197,116 @@
         "color_scheme": "scheme-1",
         "full_width": false,
         "show_view_all": true,
-        "view_all_style": "solid",
+        "view_all_style": "outline",
         "enable_desktop_slider": false,
         "swipe_on_mobile": false,
-        "image_ratio": "adapt",
+        "image_ratio": "portrait",
         "image_shape": "default",
         "show_secondary_image": true,
         "show_vendor": false,
         "show_rating": false,
         "quick_add": "none",
         "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "build_your_box_campaign": {
+      "type": "kuro-box-campaign",
+      "settings": {
+        "eyebrow": "CURATED BUNDLE EXPERIENCE",
+        "heading": "THREE PICKS.\nONE UNIVERSE.",
+        "description": "Choose any three pieces. Create your own streetwear combination and bring your personal style together in one box.",
+        "cta_label": "BUILD YOUR BOX",
+        "color_scheme": "scheme-2",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "latest_collection": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "LATEST COLLECTION.",
+        "heading_size": "h1",
+        "description": "<p>Explore the newest season drop from the KUROVERSE archive.</p>",
+        "show_description": false,
+        "description_style": "body",
+        "collection": "all",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "color_scheme": "scheme-1",
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": false,
+        "swipe_on_mobile": false,
+        "image_ratio": "portrait",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "brand_story": {
+      "type": "kuro-brand-story",
+      "settings": {
+        "eyebrow": "BRAND STORY",
+        "heading": "MADE FOR THE FANDOM.\nDESIGNED FOR THE STREETS.",
+        "description": "KUROVERSE is where anime culture meets contemporary streetwear. Every piece is an expression of identity, creativity, and individuality.",
+        "cta_label": "EXPLORE COLLECTIONS",
+        "cta_link": "shopify://collections",
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "ENTER THE KUROVERSE.",
+            "heading_size": "h1"
+          }
+        },
+        "paragraph": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>Get early access to upcoming drops, exclusive collections, and updates.</p>"
+          }
+        },
+        "email_form": {
+          "type": "email_form",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "paragraph",
+        "email_form"
+      ],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "full_width": true,
+        "padding_top": 64,
+        "padding_bottom": 64
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "hero_campaign",
+    "brand_intro",
+    "shop_by_category",
+    "grail_vault_3d",
+    "featured_products",
+    "build_your_box_campaign",
+    "latest_collection",
+    "brand_story",
+    "newsletter"
   ]
 }

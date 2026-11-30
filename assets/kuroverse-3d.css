@@ -1,0 +1,475 @@
+/* ==========================================================================
+   KUROVERSE — 3D Kinetic Motion, Interactive Tilt & Anime GIF Atmosphere
+   ========================================================================== */
+
+/* Animated Anime GIF Moving Background Layer */
+.kv-anime-gif-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: 0.34;
+}
+
+.kv-anime-gif-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 3D Kinetic Text Motion & Word-by-Word Extrusion */
+.kv-3d-stage {
+  perspective: 1100px;
+}
+
+.kv-3d-text,
+.collection__title .title,
+.newsletter__wrapper h2,
+.collection-hero__title,
+.product__title h1 {
+  transform-style: preserve-3d;
+  text-shadow:
+    0 2px 0 rgba(181, 31, 43, 0.72),
+    0 5px 0 rgba(16, 16, 16, 0.96),
+    0 0 24px rgba(181, 31, 43, 0.36),
+    0 18px 38px rgba(0, 0, 0, 0.82);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), text-shadow 260ms ease;
+  will-change: transform;
+}
+
+.kv-3d-word {
+  display: inline-block;
+  opacity: 0;
+  transform: perspective(900px) rotateX(-34deg) translateY(22px) translateZ(-28px);
+  transition:
+    opacity 540ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--kv-word-index, 0) * 65ms),
+    transform 660ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--kv-word-index, 0) * 65ms);
+  will-change: transform, opacity;
+}
+
+.is-words-visible .kv-3d-word,
+.kv-3d-word.is-visible {
+  opacity: 1;
+  transform: perspective(900px) rotateX(0deg) translateY(0) translateZ(0);
+}
+
+.kv-3d-text--hero {
+  animation: kv-hero-3d-enter 880ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kv-hero-3d-enter {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(22deg) translateY(28px) translateZ(-40px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0) translateZ(0);
+  }
+}
+
+.kv-3d-reveal {
+  opacity: 0;
+  transform: perspective(900px) rotateX(14deg) translateY(24px);
+  transition: opacity 620ms cubic-bezier(0.16, 1, 0.3, 1), transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kv-3d-reveal.is-in-view {
+  opacity: 1;
+  transform: perspective(900px) rotateX(0deg) translateY(0);
+}
+
+/* Interactive 3D Tilt Cards */
+[data-kv-tilt],
+.product-card-wrapper .card,
+.kv-category-card,
+.kv-box-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(var(--kv-rx, 0deg)) rotateY(var(--kv-ry, 0deg)) translateZ(0);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color var(--kv-transition), box-shadow 260ms ease;
+  will-change: transform;
+}
+
+[data-kv-tilt]:hover,
+.product-card-wrapper:hover .card,
+.kv-category-card:hover,
+.kv-box-card:hover {
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(181, 31, 43, 0.4);
+}
+
+[data-kv-tilt]::after,
+.product-card-wrapper .card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--kv-sheen-x, 50%) var(--kv-sheen-y, 50%),
+    rgba(245, 243, 239, 0.14) 0%,
+    rgba(181, 31, 43, 0.08) 28%,
+    transparent 65%
+  );
+  transition: opacity 220ms ease;
+  z-index: 3;
+}
+
+[data-kv-tilt]:hover::after,
+.product-card-wrapper:hover .card::after {
+  opacity: 1;
+}
+
+.kv-3d-depth {
+  transform: translateZ(24px);
+}
+
+/* Hero Split Layout with 3D Floating Pop-Up Cards */
+.kv-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3.6rem;
+  align-items: center;
+}
+
+@media screen and (min-width: 990px) {
+  .kv-hero__grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 4.8rem;
+  }
+}
+
+.kv-hero__popups {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+  perspective: 1200px;
+}
+
+.kv-hero-popup {
+  position: relative;
+  background-color: rgba(24, 24, 24, 0.9);
+  border: 1px solid var(--kv-border-strong);
+  padding: 1rem;
+  text-decoration: none;
+  color: var(--kv-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  transform-style: preserve-3d;
+  animation: kv-popup-float 5.5s ease-in-out infinite;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+}
+
+.kv-hero-popup:nth-child(1) {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  align-items: center;
+  gap: 1.6rem;
+  animation-delay: 0s;
+}
+
+.kv-hero-popup:nth-child(2) {
+  animation-delay: -1.8s;
+}
+
+.kv-hero-popup:nth-child(3) {
+  animation-delay: -3.4s;
+}
+
+@keyframes kv-popup-float {
+  0%, 100% {
+    transform: perspective(900px) translateY(0px) rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: perspective(900px) translateY(-7px) rotateX(2deg) rotateY(-2deg);
+  }
+}
+
+.kv-hero-popup:hover {
+  animation-play-state: paused;
+  border-color: var(--kv-accent-crimson);
+}
+
+.kv-hero-popup__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background-color: var(--kv-bg-primary);
+  overflow: hidden;
+  border: 1px solid var(--kv-border);
+}
+
+.kv-hero-popup__aura {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  opacity: 0.45;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.kv-hero-popup__img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kv-hero-popup:hover .kv-hero-popup__img {
+  transform: scale(1.06);
+}
+
+.kv-hero-popup__tag {
+  display: inline-block;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kv-accent-crimson);
+}
+
+.kv-hero-popup__title {
+  margin: 0.25rem 0 0;
+  font-family: var(--kv-font-display);
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--kv-white);
+}
+
+.kv-hero-popup__meta {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.2rem;
+  color: var(--kv-text-secondary);
+}
+
+/* ==========================================================================
+   3D Grail Vault Showcase Section
+   ========================================================================== */
+.kv-vault {
+  position: relative;
+  background-color: var(--kv-bg-primary);
+  border-bottom: 1px solid var(--kv-border);
+  overflow: hidden;
+}
+
+.kv-vault__inner {
+  position: relative;
+  z-index: 2;
+}
+
+.kv-vault__layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3.2rem;
+  align-items: stretch;
+}
+
+@media screen and (min-width: 990px) {
+  .kv-vault__layout {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 4.4rem;
+  }
+}
+
+.kv-vault-stage {
+  position: relative;
+  background: radial-gradient(circle at 50% 45%, rgba(181, 31, 43, 0.22) 0%, rgba(24, 24, 24, 0.96) 68%);
+  border: 1px solid var(--kv-border-strong);
+  padding: 2.8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 46rem;
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+.kv-vault-stage__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34rem;
+  height: 34rem;
+  transform: translate(-50%, -56%);
+  opacity: 0.52;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.kv-vault-stage__media {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.6rem 0;
+  transform-style: preserve-3d;
+}
+
+.kv-vault-stage__img {
+  width: 100%;
+  max-width: 36rem;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 1px solid var(--kv-border-strong);
+  box-shadow: 0 32px 64px rgba(0, 0, 0, 0.8);
+  animation: kv-stage-levitate 4.8s ease-in-out infinite;
+  transition: opacity 220ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kv-vault-stage__img.is-swapping {
+  opacity: 0;
+  transform: perspective(900px) rotateY(16deg) scale(0.92);
+}
+
+@keyframes kv-stage-levitate {
+  0%, 100% {
+    transform: perspective(1000px) translateY(0px) rotateX(1deg) rotateY(-3deg);
+  }
+  50% {
+    transform: perspective(1000px) translateY(-10px) rotateX(-2deg) rotateY(3deg);
+  }
+}
+
+.kv-vault-stage__badge {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.45rem 1rem;
+  background-color: var(--kv-accent-crimson);
+  color: var(--kv-white);
+  font-family: var(--kv-font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+
+.kv-vault-stage__footer {
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid rgba(245, 243, 239, 0.14);
+  padding-top: 1.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+.kv-vault-stage__name {
+  margin: 0;
+  font-size: clamp(2.4rem, 3vw, 3.2rem);
+}
+
+.kv-vault-stage__desc {
+  margin: 0.4rem 0 0;
+  font-size: 1.35rem;
+  color: var(--kv-text-secondary);
+}
+
+/* Right-side interactive pop-up deck */
+.kv-vault-deck {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+@media screen and (min-width: 750px) {
+  .kv-vault-deck {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.kv-vault-card {
+  position: relative;
+  background-color: var(--kv-bg-card);
+  border: 1px solid var(--kv-border);
+  padding: 1rem;
+  text-align: left;
+  color: var(--kv-text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition: border-color var(--kv-transition), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--kv-transition);
+}
+
+.kv-vault-card:hover {
+  border-color: var(--kv-border-strong);
+  transform: translateY(-4px);
+}
+
+.kv-vault-card.is-active {
+  border-color: var(--kv-accent-crimson);
+  background-color: rgba(181, 31, 43, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.kv-vault-card__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background-color: var(--kv-bg-secondary);
+  overflow: hidden;
+}
+
+.kv-vault-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.kv-vault-card__cat {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kv-accent-crimson);
+}
+
+.kv-vault-card__title {
+  margin: 0;
+  font-family: var(--kv-font-display);
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-3d-text--hero,
+  .kv-hero-popup,
+  .kv-vault-stage__img {
+    animation: none !important;
+  }
+
+  .kv-3d-reveal,
+  .kv-3d-word {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  [data-kv-tilt],
+  .product-card-wrapper .card,
+  .kv-category-card,
+  .kv-box-card {
+    transform: none !important;
+  }
+}

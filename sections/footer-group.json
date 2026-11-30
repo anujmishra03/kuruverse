@@ -4,21 +4,56 @@
   "sections": {
     "footer": {
       "type": "footer",
-      "blocks": {},
-      "block_order": [],
+      "blocks": {
+        "col_shop": {
+          "type": "link_list",
+          "settings": {
+            "heading": "SHOP",
+            "fallback_preset": "shop"
+          }
+        },
+        "col_help": {
+          "type": "link_list",
+          "settings": {
+            "heading": "HELP",
+            "fallback_preset": "help"
+          }
+        },
+        "col_about": {
+          "type": "link_list",
+          "settings": {
+            "heading": "ABOUT",
+            "fallback_preset": "about"
+          }
+        },
+        "col_follow": {
+          "type": "link_list",
+          "settings": {
+            "heading": "FOLLOW US",
+            "fallback_preset": "follow"
+          }
+        }
+      },
+      "block_order": [
+        "col_shop",
+        "col_help",
+        "col_about",
+        "col_follow"
+      ],
       "settings": {
         "color_scheme": "scheme-1",
         "newsletter_enable": true,
-        "newsletter_heading": "Subscribe to our emails",
-        "enable_follow_on_shop": true,
+        "newsletter_heading": "ENTER THE KUROVERSE.",
+        "enable_follow_on_shop": false,
         "show_social": true,
         "enable_country_selector": true,
         "enable_language_selector": true,
         "payment_enable": true,
         "show_policy": true,
+        "show_powered_by": false,
         "margin_top": 0,
-        "padding_top": 36,
-        "padding_bottom": 36
+        "padding_top": 56,
+        "padding_bottom": 40
       }
     }
   },
